@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Floor, type FloorColour } from "../ui/Room";
-import { SlabStack } from "../ui/SlabStack";
+import Image from "next/image";
 import { Container, Display, Eyebrow } from "../ui/primitives";
 
 /** The floor each wall stands on. */
@@ -20,15 +20,6 @@ const floorFor: Record<string, FloorColour> = {
   "tone-ochre": "paper",
 };
 
-/**
- * Opening room for inner pages. Words on the wall: a label, an h1 that
- * rises word by word, supporting copy and whatever actions the page
- * passes in. On the right, something standing on the floor: by default
- * the stack of slabs, or whatever the page passes as `art`. `tone`
- * colours the wall (a service page takes its service's colour) and
- * picks the floor that goes with it. The room runs to the top of the
- * window, under the floating bar.
- */
 export function PageHero({
   eyebrow,
   title,
@@ -37,6 +28,7 @@ export function PageHero({
   size = "xl",
   tone = "tone-chalk",
   art,
+  illustration = "/studio.webp",
   after,
 }: {
   eyebrow: string;
@@ -46,8 +38,9 @@ export function PageHero({
   size?: "hero" | "xl" | "lg";
   /** A `tone-*` class. */
   tone?: string;
-  /** Replaces the slab stack; `null` leaves the words the full width. */
+  /** Replaces the studio illustration; `null` leaves the words the full width. */
   art?: ReactNode;
+  illustration?: string;
   /** Full-width content under the opening block (e.g. a screenshot). */
   after?: ReactNode;
 }) {
@@ -80,8 +73,8 @@ export function PageHero({
           ) : null}
         </div>
         {hasArt ? (
-          <div className="relative z-10 mx-auto w-full max-w-[300px] max-wide:order-first max-wide:hidden wide:-mb-[clamp(72px,9vw,150px)] wide:max-w-[440px]">
-            {art ?? <SlabStack />}
+          <div className="relative z-10 mx-auto w-full max-w-[300px] wide:self-center wide:max-w-[440px]">
+            {art ?? <Image src={illustration} alt="" width={900} height={900} className="studio-print" unoptimized />}
           </div>
         ) : null}
       </Container>

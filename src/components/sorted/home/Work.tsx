@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -13,13 +13,8 @@ type Tile = (typeof featuredWork)[number];
 const isExternal = (href: string) => href.startsWith("http");
 const host = (href: string) => href.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
-const spanClass: Record<Tile["span"], string> = {
-  wide: "wide:col-span-7",
-  narrow: "wide:col-span-5",
-};
-
 /** The mat behind each picture, in wall colours, in tile order. */
-const mats = ["var(--s-cobalt)", "var(--s-pink)", "var(--s-sky)", "var(--s-jade)", "var(--s-sun)", "var(--s-tomato)"] as const;
+const mats = ["var(--s-cobalt)", "var(--s-pink)", "var(--s-sky)", "var(--s-jade)", "var(--s-sun)", "var(--s-ochre)"] as const;
 
 /** A picture pinned to the mat: it hangs a little off square and straightens under the pointer. */
 function Pin({ children, className }: { children: ReactNode; className?: string }) {
@@ -136,7 +131,7 @@ function WorkTile({ tile, index }: { tile: Tile; index: number }) {
   const linkProps = external ? { target: "_blank", rel: "noopener noreferrer" } : {};
   const left = index % 2 === 1;
   return (
-    <article className={cn("tone-white flex min-w-0 flex-col rounded-[24px] p-3 pb-7 sm:p-4 sm:pb-8", spanClass[tile.span])} data-project-card data-dot-step data-dot-x="-34px">
+    <article className="tone-white flex min-w-0 flex-col" data-project-card data-dot-step data-dot-x="-34px">
       <Link
         href={tile.href}
         tabIndex={-1}
@@ -169,13 +164,13 @@ function WorkTile({ tile, index }: { tile: Tile; index: number }) {
   );
 }
 
-/**
- * Shipped, live and looked after: every client site and app as a card
- * on the ochre wall, like prints laid out on a table. Each picture sits
- * on a mat in one of the wall colours, a degree or two off square, and
- * straightens under the pointer. The room ends on a bottle-green floor.
- */
+const filters = ["All work", "Websites", "Apps"] as const;
+
 export function Work() {
+  const [filter, setFilter] = useState<(typeof filters)[number]>("All work");
+  const visible = featuredWork.filter(tile =>
+    filter === "All work" || (filter === "Websites" ? tile.kind === "Website" : tile.kind !== "Website")
+  );
   return (
     <section id="work" aria-labelledby="work-title" className="tone-ochre relative isolate scroll-mt-20">
       <Container className="flex flex-col gap-14 pb-[clamp(56px,7vw,104px)] pt-[clamp(80px,10vw,152px)]">
@@ -183,15 +178,23 @@ export function Work() {
           <div>
             <Eyebrow>Work</Eyebrow>
             <h2 id="work-title" className="s-display mt-5 max-w-[900px] text-[clamp(2.6rem,6.4vw,6rem)]">
-              Shipped, live and <em>looked after.</em>
+              Selected <em>work.</em>
             </h2>
           </div>
           <p className="max-w-[400px] text-[18px] leading-[1.5] text-s-ink-soft">
             Websites for care providers, housing and suppliers, and the apps we build and run ourselves.
           </p>
         </div>
-        <div data-dot="steps" className="grid gap-x-5 gap-y-5 wide:grid-cols-12">
-          {featuredWork.map((tile, i) => (
+        <div className="work-filters" role="group" aria-label="Filter projects">
+          {filters.map(name => (
+            <button key={name} type="button" aria-pressed={filter === name} onClick={() => setFilter(name)}>
+              {name}
+            </button>
+          ))}
+        </div>
+        <span className="sr-only" role="status">{visible.length} projects</span>
+        <div data-dot="steps" className="work-grid">
+          {visible.map((tile, i) => (
             <WorkTile key={tile.key} tile={tile} index={i} />
           ))}
         </div>

@@ -1,0 +1,595 @@
+/* Flutterly studio. Keep demo sites and product case studies independent. */
+:is(.s-root, .s-chrome) {
+  --midnight: #10263c;
+  --sky: #dcecf5;
+  --sunset: #fa501c;
+  --paper: #faf9f4;
+  --s-navy: var(--midnight);
+  --s-chalk: var(--paper);
+  --s-chalk-2: #eaf1f3;
+  --s-cobalt: #224f76;
+  --s-pink: #f5d7c8;
+  --s-jade: #cedfdc;
+  --s-sky: var(--sky);
+  --s-sun: #f6e2bd;
+  --s-ochre: #f1e8d8;
+  --s-flame: #ff6938;
+  --s-flame-deep: #b8390c;
+  --s-dot: var(--sunset);
+}
+:is(.s-root, .s-chrome) .s-display {
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  line-height: 1.02;
+}
+:is(.s-root, .s-chrome) .s-eyebrow,
+.flight .location,
+#clients h2 {
+  font: 650 12px/1.4 var(--font-brico);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+:is(.s-root, .s-chrome) .s-eyebrow:before {
+  content: "";
+  width: 20px;
+  height: 2px;
+  background: var(--sunset);
+}
+:is(.s-root, .s-chrome) .s-label {
+  font-family: var(--font-brico);
+  word-spacing: normal;
+  font-weight: 500;
+}
+:is(.s-root, .s-chrome) .mast {
+  color: var(--midnight);
+  transition: background 0.25s;
+}
+.mast[data-solid="true"] {
+  background: #faf9f4fa;
+  border-bottom: 1px solid #10263c22;
+}
+.mast > div:first-child {
+  padding: 0;
+  width: 88%;
+  max-width: 1540px;
+  height: clamp(78px, 7vw, 110px);
+}
+.mast > div:first-child > :is(a, nav) {
+  border: none;
+  background: none;
+  padding: 0;
+  color: inherit;
+}
+.mast a[aria-label="Flutterly home"] .s-display {
+  font-size: 32px;
+  font-weight: 750;
+  letter-spacing: -0.064em;
+}
+.mast a[aria-label="Flutterly home"] .s-dot {
+  display: none;
+}
+.mast nav[aria-label="Primary"] a {
+  color: inherit;
+  font-size: 16px;
+  font-weight: 530;
+}
+.mast nav[aria-label="Primary"] a:hover {
+  background: #ffffff70;
+}
+.mast > div:first-child > div .s-key {
+  border: 0;
+  height: 46px;
+  font-weight: 550;
+}
+.mast > div:first-child > div a:first-child {
+  background: none;
+  color: inherit;
+  padding: 0 14px;
+}
+.mast > div:first-child > div a:nth-child(2),
+.flight-actions a:first-child {
+  background: var(--midnight);
+  color: white;
+  gap: 15px;
+}
+.mast > div:first-child > div button {
+  background: transparent;
+  color: inherit;
+  padding: 0 6px;
+  margin-left: 8px;
+}
+.mast > div:first-child > div button > span:first-child {
+  display: none;
+}
+.mast > div:first-child > div button span span {
+  width: 18px;
+}
+.mast .menu-open {
+  background: var(--sky);
+  color: var(--midnight);
+}
+.mast .menu-card {
+  border-radius: 10px;
+  transform: none;
+}
+.mast .menu-card > span:first-child {
+  background: var(--paper);
+  border-bottom: 1px solid #10263c40;
+  border-radius: 0;
+}
+.mast .menu-card .s-mark {
+  color: var(--midnight);
+}
+.mast .menu-card:hover .s-mark {
+  color: var(--sunset);
+}
+.s-root .flight {
+  position: relative;
+  isolation: isolate;
+  background: var(--sky);
+  color: var(--midnight);
+  display: flex;
+  align-items: center;
+  min-height: clamp(655px, 55vw, 1060px);
+  padding: clamp(96px, 8vw, 156px) 0 clamp(65px, 6vw, 136px);
+}
+.flight .flight-art {
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+  max-height: 91%;
+  mask-image: linear-gradient(transparent, #000 4%);
+}
+.flight-copy {
+  margin: auto;
+  width: 88%;
+  max-width: 1540px;
+}
+.flight .location {
+  gap: 11px;
+  letter-spacing: 0.115em;
+}
+.location span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sunset);
+}
+.flight #hero-title {
+  font: 580 clamp(68px, 8.05vw, 142px)/0.94 var(--font-brico);
+  letter-spacing: -0.06em;
+  margin: clamp(24px, 2.1vw, 38px) 0 0 -0.045em;
+  color: inherit;
+  text-wrap: initial;
+}
+.flight h1 em {
+  font: italic 400 1.16em/0.8 var(--font-instrument);
+  letter-spacing: -0.03em;
+}
+.flight h1 span {
+  color: var(--sunset);
+}
+.flight .intro {
+  font-size: clamp(18px, 1.45vw, 24px);
+  line-height: 1.5;
+  max-width: 24em;
+  letter-spacing: -0.018em;
+  margin-top: clamp(20px, 2vw, 34px);
+}
+.flight-actions {
+  display: flex;
+  align-items: center;
+  gap: 34px;
+  margin-top: clamp(28px, 2.6vw, 44px);
+}
+.flight-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 580;
+  transition: background 0.25s;
+}
+.flight-actions a:first-child {
+  padding: 0 25px;
+  border-radius: 50px;
+  min-height: 56px;
+}
+.flight-actions a:last-child {
+  height: 38px;
+  border-bottom: 1px solid;
+}
+.flight-actions svg {
+  transition: transform 0.25s;
+}
+.flight-actions a:first-child:hover,
+.mast > div:first-child > div a:nth-child(2):hover {
+  background: #265679;
+}
+.flight-actions a:first-child:hover svg {
+  transform: translate(2px, -2px);
+}
+.flight-actions a:last-child:hover svg {
+  transform: translateY(3px);
+}
+.s-root #clients {
+  background: var(--paper);
+  padding: 38px 0 46px;
+  color: var(--midnight);
+  border-bottom: 1px solid #10263c24;
+}
+#clients > div {
+  max-width: 1640px;
+  gap: 20px;
+}
+#clients h2 {
+  justify-content: center;
+  color: #455c70;
+}
+#clients h2:before,
+#clients h2:after {
+  content: "";
+  width: 36px;
+  height: 1px;
+  background: #10263c50;
+}
+#clients .client-tile {
+  background: none;
+  color: inherit;
+  padding: 0;
+  min-height: 78px;
+  border-radius: 0;
+  gap: 6px;
+}
+#clients [data-client-wordmark],
+#clients .client-tile .s-display {
+  font-size: 18px;
+  max-width: 8em;
+}
+@media (min-width: 1100px) {
+  #clients ul {
+    grid-template-columns: repeat(8, 1fr);
+  }
+  #clients .client-tile {
+    flex-wrap: nowrap;
+  }
+  #clients .client-tile span:not([role]) {
+    max-width: 6em;
+  }
+}
+@media (max-width: 1200px) {
+  .mast > div:first-child {
+    width: 92%;
+  }
+  .mast nav[aria-label="Primary"] a {
+    padding: 0 10px;
+  }
+  .flight .intro {
+    max-width: 43vw;
+  }
+}
+@media (max-width: 1000px) {
+  .flight .flight-art {
+    width: 100%;
+    max-width: none;
+    right: 0;
+    bottom: 0;
+  }
+  .flight .location {
+    font-size: 10px;
+  }
+  .flight .flight-actions {
+    gap: 24px;
+  }
+}
+@media (max-width: 760px) {
+  .mast > div:first-child {
+    height: 72px;
+    width: 90%;
+  }
+  .mast a[aria-label="Flutterly home"] {
+    gap: 4px;
+  }
+  .mast a[aria-label="Flutterly home"] svg {
+    width: 32px;
+  }
+  .mast a[aria-label="Flutterly home"] .s-display {
+    font-size: 25px;
+  }
+  .mast > div:first-child > div a:nth-child(2) {
+    font-size: 14px;
+    height: 40px;
+    padding: 0 14px;
+    gap: 7px;
+  }
+  .mast > div:first-child > div button {
+    margin-left: 2px;
+  }
+  .s-root .flight {
+    min-height: 0;
+    padding: 112px 0 calc(84vw + 25px);
+  }
+  .flight .flight-art {
+    width: 172%;
+    right: 0;
+    mask-image: linear-gradient(transparent, #000 6%);
+  }
+  .flight-copy {
+    width: 89%;
+  }
+  .flight #hero-title {
+    font-size: 16.3vw;
+    margin-top: 21px;
+  }
+  .flight .intro {
+    max-width: 27em;
+    font-size: 17px;
+  }
+  .flight-actions a {
+    font-size: 16px;
+  }
+  .flight-actions a:first-child {
+    min-height: 50px;
+    padding: 0 19px;
+    gap: 10px;
+  }
+  .flight .location {
+    letter-spacing: 0.08em;
+    gap: 7px;
+  }
+  .s-root #clients {
+    padding: 30px 0;
+  }
+}
+@media (max-width: 370px) {
+  .mast > div:first-child > div a svg {
+    display: none;
+  }
+  .flight .flight-actions {
+    gap: 14px;
+  }
+  .flight-actions a {
+    font-size: 14px;
+  }
+  .flight .location {
+    font-size: 9px;
+  }
+}
+
+/* Interior pages and long-form sections */
+.s-root main > section:not(.flight) {
+  scroll-margin-top: 100px;
+}
+.s-root #top:not(.flight),
+.s-root #audit,
+.s-root #contact {
+  --s-bg: var(--sky);
+  --s-ink: var(--midnight);
+  --s-mark: var(--midnight);
+  --s-ink-soft: #233f54;
+  --s-muted: #40576a;
+  --s-accent: #164a74;
+  --s-action: var(--midnight);
+  --s-action-ink: white;
+  --s-action-edge: #265679;
+  --s-rule: #10263c88;
+  --s-line-2: #10263c44;
+  background: var(--sky);
+  color: var(--midnight);
+}
+.s-root #top .studio-print {
+  width: 100%;
+}
+.s-root #top:not(.flight) h1 {
+  font-size: clamp(46px, 6.2vw, 96px);
+}
+.s-root .s-floor {
+  background: transparent;
+  min-height: 0;
+  border: 0;
+}
+.s-root :is(#studio, #process, #audit) .s-floor {
+  min-height: clamp(84px, 9vw, 155px);
+}
+.s-root #services {
+  background: var(--midnight);
+}
+.s-root #services .idx {
+  gap: 0;
+  border-bottom: 1px solid #ffffff50;
+}
+.s-root #services .idx-item {
+  --s-mark: #ff8957;
+  --s-ink: var(--paper);
+  --s-ink-soft: #d3e1eb;
+  --s-bg: var(--midnight);
+  color: var(--paper);
+}
+.s-root #services .idx-card {
+  border-radius: 0;
+  border-top: 1px solid #ffffff50;
+}
+.s-root #services .idx-card > span,
+.s-root #services .idx-body > span > span {
+  padding-inline: 0;
+}
+.s-root #services .idx-card .s-chip {
+  background: none;
+  border: 1px solid #ffffff55;
+  color: var(--paper);
+}
+.s-root #services .idx-arrow {
+  color: var(--midnight);
+}
+.s-root #services .idx-card:hover .idx-arrow {
+  color: #b8390c;
+}
+.s-root #work,
+.s-root #studio {
+  --s-mark: var(--midnight);
+  --s-ink-soft: #32495e;
+  --s-muted: #415a70;
+  background: var(--paper);
+  color: var(--midnight);
+}
+.s-root #work [data-project-card] {
+  padding: 0 0 2rem;
+  border-radius: 0;
+  background: transparent;
+  --s-mark: #ac3911;
+  --s-ink: var(--midnight);
+  --s-ink-soft: #32495e;
+  --s-muted: #415a70;
+  --s-accent: #18446a;
+  color: var(--midnight);
+}
+.s-root #work .shot {
+  border-radius: 10px;
+}
+#work .work-filters {
+  display: flex;
+  gap: clamp(18px, 3vw, 48px);
+  border-bottom: 1px solid #10263c40;
+}
+.work-filters button {
+  font-weight: 550;
+  font-size: 17px;
+  padding: 12px 0;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+}
+.work-filters button[aria-pressed="true"],
+.work-filters button:hover {
+  border-color: var(--sunset);
+}
+#work .work-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+#work .work-grid article {
+  grid-column: auto;
+}
+.s-root #process {
+  background: var(--paper);
+  border-top: 1px solid #10263c30;
+}
+.s-root #process ol {
+  margin: 0;
+}
+.s-root #process .dot-lift {
+  background: none;
+  color: var(--midnight);
+  --s-mark: #ad3510;
+  --s-ink-soft: #314a61;
+  border-radius: 0;
+  border-top: 1px solid #10263c60;
+  padding-inline: 0 18px;
+}
+.s-root #contact .s-porthole {
+  background: var(--sunset);
+  width: min(38vw, 560px);
+  right: -12%;
+  top: 22%;
+}
+.s-root #contact > div:not(.s-porthole) > h2 {
+  max-width: 78%;
+}
+:is(.s-root, .s-chrome) footer.s-ruled {
+  background-image: none;
+  border-top: 1px solid #10263c25;
+}
+.s-root
+  main
+  :is(article, div, li, a):is(
+    [class*="rounded-[24px]"],
+    [class*="rounded-[28px]"]
+  ) {
+  border-radius: 12px;
+}
+@media (max-width: 760px) {
+  #work .work-grid {
+    grid-template-columns: 1fr;
+  }
+  .s-root #contact .s-porthole {
+    display: none;
+  }
+  .s-root #contact > div:not(.s-porthole) > h2 {
+    max-width: none;
+  }
+  .s-root #contact a.s-key {
+    max-width: 100%;
+    font-size: 16px;
+    padding-inline: 16px;
+  }
+}
+
+.s-root #top:not(.flight),
+.s-root #audit,
+.s-root #contact {
+  --s-raised: var(--paper);
+  --s-bg-2: #c7dfea;
+}
+.s-root #top .studio-print {
+  mask-image:
+    linear-gradient(to right, transparent, black 6%, black 94%, transparent),
+    linear-gradient(transparent, black 6%, black 94%, transparent);
+  mask-composite: intersect;
+}
+.s-root #studio .s-say {
+  line-height: 1.4;
+}
+.s-root #studio figcaption svg {
+  width: 26px;
+  height: 26px;
+}
+.mast:has(.menu-open) > div:first-child {
+  background: var(--sky);
+  box-shadow: 0 -25px 0 25px var(--sky);
+}
+@media (max-width: 1023px) {
+  .mast .menu-open > div {
+    justify-content: flex-start;
+  }
+  .mast .menu-open ul:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .mast .menu-card {
+    flex-direction: row;
+    align-items: center;
+    background: none;
+    border-bottom: 1px solid #10263c45;
+    border-radius: 0;
+    padding: 16px 4px;
+  }
+  .mast .menu-card > span:first-child {
+    display: contents;
+  }
+  .mast .menu-card .s-mark {
+    font-size: 28px;
+    width: 28px;
+  }
+  .mast .menu-card svg {
+    order: 3;
+    margin: 0 0 0 auto;
+    width: 22px;
+    color: var(--midnight);
+  }
+  .mast .menu-card .s-display {
+    font-size: 26px;
+  }
+}
+@media (min-width: 1100px) {
+  #services > div > div:first-child {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+  }
+}

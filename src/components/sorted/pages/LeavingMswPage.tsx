@@ -6,7 +6,6 @@ import { site } from "@/lib/site";
 import { clearPath, gpSector } from "@/lib/marketing/content";
 import { Reveal } from "../effects/Motion";
 import { SampleScene } from "../ui/SampleScene";
-import { SlabStack } from "../ui/SlabStack";
 import { CtaBand } from "../layout/CtaBand";
 import { PageHero } from "../layout/PageHero";
 import { Shell } from "../layout/Shell";
@@ -47,7 +46,6 @@ export function LeavingMswPage() {
     <Shell>
       <PageHero
         eyebrow="Clear Path · GP migration"
-        art={<SlabStack order={["navy", "jade", "sun", "flame", "cobalt", "white"]} />}
         title={
           <>
             Leaving <em>My Surgery</em> <em>Website</em>?

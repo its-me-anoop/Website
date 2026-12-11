@@ -38,7 +38,7 @@ describe("Packages link", () => {
     withMotion(<Nav />);
     const primary = screen.getByRole("navigation", { name: "Primary" });
     const links = within(primary).getAllByRole("link");
-    expect(links.map((l) => l.textContent)).toEqual(["Services", "Packages", "Work", "Healthcare", "Studio", "Contact"]);
+    expect(links.map((l) => l.textContent)).toEqual(["Services", "Packages", "Work", "Healthcare", "Studio"]);
     expect(within(primary).getByRole("link", { name: "Packages" })).toHaveAttribute("href", "/packages");
   });
 

@@ -2,11 +2,11 @@
 
 import Image from "next/image";
 import { site } from "@/lib/site";
-import { services } from "@/lib/marketing/services";
+import { Mark } from "../layout/Mark";
 import { Reveal, Tilt } from "../effects/Motion";
 import { Floor } from "../ui/Room";
 import { Container, Eyebrow } from "../ui/primitives";
-import { serviceTone } from "../ui/tones";
+
 
 const facts = [
   ["Based in", `${site.address.addressLocality}, ${site.address.addressRegion}`],
@@ -15,13 +15,6 @@ const facts = [
   ["Replies within", "One working day"],
 ] as const;
 
-/**
- * The studio is one person, so the yellow room holds his portrait: the
- * founder in an arched frame on a pink mat, standing on the paper
- * floor and leaning towards the pointer, with all five services on
- * stickers under it. Beside it, the promise that matters and four
- * plain facts.
- */
 export function Studio() {
   return (
     <section id="studio" aria-labelledby="studio-title" className="tone-sun relative isolate scroll-mt-20 overflow-hidden">
@@ -41,7 +34,7 @@ export function Studio() {
               <figcaption className="tone-white flex flex-col gap-3 rounded-b-[20px] px-5 pb-5 pt-4">
                 <span className="flex items-center justify-between gap-3">
                   <span className="flex items-center gap-2.5">
-                    <Image src="/flutterly-logo.png" alt="" width={28} height={28} />
+                    <Mark />
                     <span className="s-display text-[19px]">Flutterly</span>
                   </span>
                   <span aria-hidden className="s-label text-[12.5px] text-s-muted">
@@ -50,13 +43,6 @@ export function Studio() {
                 </span>
                 <span className="s-label block text-[13px] text-s-ink-soft">
                   {site.founder} · Founder · {site.address.addressLocality}
-                </span>
-                <span aria-hidden className="flex flex-wrap gap-1.5">
-                  {services.map((s) => (
-                    <span key={s.slug} className={`${serviceTone[s.slug]} s-label rounded-full px-2.5 py-1.5 text-[12px] leading-none`}>
-                      {s.name}
-                    </span>
-                  ))}
                 </span>
               </figcaption>
             </figure>

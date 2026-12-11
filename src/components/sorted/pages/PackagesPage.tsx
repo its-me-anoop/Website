@@ -7,7 +7,6 @@ import { CtaBand } from "../layout/CtaBand";
 import { PageHero } from "../layout/PageHero";
 import { Shell } from "../layout/Shell";
 import { PackageCard } from "../ui/PackageCard";
-import { SlabStack } from "../ui/SlabStack";
 import { Container, FaqList, SectionIntro } from "../ui/primitives";
 import { Compare } from "./Compare";
 
@@ -19,9 +18,9 @@ export function PackagesPage() {
   return (
     <Shell>
       <PageHero
+        illustration="/parcels.webp"
         eyebrow="Website packages & pricing"
         tone="tone-sun"
-        art={<SlabStack order={["navy", "cobalt", "white"]} />}
         title={
           <>
             Published prices. <em>No surprises</em> after the call.

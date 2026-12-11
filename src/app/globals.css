@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./flight.css";
 
 /* `wide:` is where the Rooms pages take their desktop layout: a desktop
    window, or a smaller screen held sideways with room for two columns

@@ -4,7 +4,7 @@
  * Drives headless Chromium over every route at mobile and desktop viewports and
  * reports console errors, failed requests, broken images, overflow, missing
  * anchor targets, heading problems, reduced-motion issues and 404 behaviour.
- * It also exercises the homepage (the sticker wall and its switch, the
+ * It also exercises the homepage (the illustration and project filters, the
  * services index, work, the studio portrait, the index menu and the audit bar), the
  * sample-site tabs on
  * the websites service page, and checks that key mobile content stays
@@ -249,45 +249,14 @@ const mobile = await browser.newContext({ ...devices["iPhone 13"] });
   const projects = await page.locator("[data-project-card]").count();
   if (projects !== 10) note("home", `expected 10 project cards, found ${projects}`);
 
-  /* The sticker wall: it opens as found, the scroll must sort it and
-     bring the travelling dot with it, and every piece must be on screen
-     once sorted. */
-  const table = page.locator("#top");
-  if ((await table.getAttribute("data-state")) !== "mess") note("home", "the hero did not open as found");
-  if (!(await page.locator("[data-dot-trail]").count())) note("home", "the travelling dot is missing");
-  await page.evaluate(() => {
-    document.documentElement.style.scrollBehavior = "auto";
-    const hero = document.querySelector("#top");
-    scrollTo(0, hero.offsetTop + hero.offsetHeight / 2);
-  });
-  await page.waitForTimeout(500);
-  if (!(await page.locator("#top .sort-piece [data-dot-pin]").count()) && (await table.getAttribute("data-state")) === "sorting")
-    note("home", "the dot is not held in a sticker's status light while the wall is being sorted");
-  await page.evaluate(() => {
-    const hero = document.querySelector("#top");
-    scrollTo(0, hero.offsetTop + hero.offsetHeight - innerHeight);
-  });
-  await page.waitForTimeout(1200);
-  if ((await table.getAttribute("data-state")) !== "sorted") note("home", "scrolling through the hero did not sort the wall");
-  const strays = await page.evaluate(() =>
-    [...document.querySelectorAll("#top .sort-piece")]
-      .filter((el) => getComputedStyle(el).display !== "none")
-      .map((el) => el.getBoundingClientRect())
-      .filter((r) => r.left < -2 || r.right > innerWidth + 2).length
-  );
-  if (strays) note("home", `${strays} sorted piece(s) sit outside the viewport`);
-
-  /* At the foot of the page the dot comes to rest as the dot of the wordmark. */
-  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-  await page.waitForTimeout(1500);
-  const rest = await page.evaluate(() => {
-    const dot = document.querySelector("[data-dot-trail]").getBoundingClientRect();
-    const slot = document.querySelector('footer [data-dot="slot"]').getBoundingClientRect();
-    return Math.hypot(dot.x + dot.width / 2 - slot.x - slot.width / 2, dot.y + dot.height / 2 - slot.y - slot.height / 2);
-  });
-  if (rest > 6) note("home", `the dot rests ${Math.round(rest)}px from the footer wordmark's dot`);
-  await page.evaluate(() => scrollTo(0, 0));
-  await page.waitForTimeout(600);
+  if (!(await page.locator("#top img").evaluate(img => img.naturalWidth > 0)))
+    note("home", "the opening illustration did not load");
+  for (const label of ["Websites", "Apps", "All work"]) {
+    await page.getByRole("button", { name: label, exact: true }).click();
+    const count = await page.locator("[data-project-card]").count();
+    if (label === "All work" ? count !== projects : count === 0 || count >= projects)
+      note("home", `unexpected count for ${label}: ${count}`);
+  }
 
   /* The founder's portrait sits on a badge that tilts: it must still be
      painted, unclipped, once scrolled to. */

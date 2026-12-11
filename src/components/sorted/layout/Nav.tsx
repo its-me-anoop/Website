@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import Image from "next/image";
+import { Mark } from "./Mark";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, X } from "lucide-react";
 import { navLinks } from "@/lib/marketing/content";
 import { serviceHref, services } from "@/lib/marketing/services";
 import { Dot } from "../ui/Room";
@@ -21,21 +21,15 @@ const cards = [
   { tone: "tone-flame", tilt: 0.9 },
 ] as const;
 
-/**
- * The bar is not a bar: three groups of pills floating over whatever
- * room is at the top of the window, each with an ink outline so it
- * shows on every wall. On the left the butterfly, the
- * wordmark and its vermilion dot; in the middle (from `lg`) the routes
- * on a paper pill; on the right the audit link (where there is room
- * for it beside the routes), the contact pill and the pink index pill.
- *
- * The index opens the whole site as cards on an ochre wall: one per
- * route, numbered in the serif, then the five services and the two ways
- * to start. It is a modal: focus moves into it and is held there,
- * Escape closes it, and focus returns to the pill that opened it.
- */
 export function Nav() {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 24);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
   const pathname = usePathname();
   const sheetRef = useRef<HTMLElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -86,14 +80,14 @@ export function Nav() {
   const close = () => setOpen(false);
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-[120]">
+    <header data-solid={scrolled || open || pathname !== "/"} className="mast pointer-events-none fixed inset-x-0 top-0 z-[120]">
       <div className="relative z-10 mx-auto flex w-full max-w-[1440px] items-center justify-between gap-2 px-3 pt-3 sm:px-6 sm:pt-5">
         <Link
           href="/"
           aria-label="Flutterly home"
           className="pointer-events-auto flex h-12 shrink-0 items-center gap-2 rounded-full border-[1.5px] border-s-navy bg-s-chalk pl-2 pr-4 text-s-navy sm:h-[52px] sm:pr-5"
         >
-          <Image src="/flutterly-logo.png" alt="" width={36} height={36} priority />
+          <Mark />
           <span className="s-display text-[20px] sm:text-[22px]">Flutterly</span>
           <Dot className="text-[26px]" />
         </Link>
@@ -102,7 +96,7 @@ export function Nav() {
           aria-label="Primary"
           className="pointer-events-auto hidden h-[52px] items-center rounded-full border-[1.5px] border-s-navy bg-s-chalk px-1.5 lg:flex"
         >
-          {navLinks.map((link) => (
+          {navLinks.filter(link => link.href !== site.contact.href).map((link) => (
             <Link
               key={link.href}
               href={link.href}
@@ -120,7 +114,7 @@ export function Nav() {
             Free audit
           </Link>
           <Link href={site.contact.href} className="s-key h-12 border-[1.5px] border-s-navy px-4 text-[15px] [--key-edge:#ff6a3d] [--key-face:var(--s-flame)] [--key-ink:var(--s-navy)] sm:h-[52px] sm:px-5">
-            {site.contact.label}
+            {site.contact.label} <ArrowUpRight size={17} aria-hidden />
           </Link>
           <button
             ref={toggleRef}
@@ -136,7 +130,7 @@ export function Nav() {
             className="s-key s-key-pink h-12 gap-2.5 border-[1.5px] border-s-navy px-4 text-[15px] sm:h-[52px] sm:px-5"
           >
             <span aria-hidden className="hidden sm:inline">
-              index
+              Menu
             </span>
             {open ? (
               <X size={18} strokeWidth={2.6} aria-hidden />

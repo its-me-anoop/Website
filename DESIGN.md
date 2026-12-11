@@ -2,34 +2,23 @@
 
 Six scoped design systems coexist. Never leak tokens across scopes.
 
-## 1. Rooms (marketing: home, services, sectors, packages, Clear Path, audit, booking, accessibility, 404)
+## 1. Flutterly marketing pages
 
-See docs/ROOMS.md. Every section is a room: a wall of one flat colour
-(a `tone-*` class), a floor of another (`ui/Room.tsx`), and a few things
-standing in it. Paper `#f4efe8` and ink `#201e1f` are the neutrals;
-cobalt `#0b41c2` is the studio's wall; **vermilion `#fc4109` is the dot
-and the action on paper** (pink on cobalt, ink on a bright wall). Pink,
-lilac, sun, mint and ochre are the other walls; bottle green and tomato
-are floors only. Five of the colours code the five services
-(`ui/tones.ts`). Three faces: Bricolage Grotesque, heavy and tight for
-display (`.s-display`) and light for a statement (`.s-say`); Instrument
-Serif italic for the one emphasised word (`<em>`, in the tone's mark
-colour); Cutive Mono for captions (`.s-label`), with `##` before a
-section label and `>` before small print. Every control is a flat pill
-(`.s-key`); cards are flat sheets with 24–28px corners and no outline or
-shadow. The bar is a row of floating pills; the pink **index** pill
-opens the site as cards on an ochre wall. One vermilion dot travels
-down every page from anchor to anchor (`data-dot`, see
-`effects/DotTrail.tsx`), and the home hero is a scene the scroll plays:
-the dot fixes twelve stickers one by one. Motion is flat except two
-small DOM scenes (the exploded audit page and the slab stack). `tone-*`
-classes remap the semantic tokens for a coloured room. `.s-root` scope;
-`.s-chrome` for the bar and footer around a case study. Reduced-motion
-and no-JS fallbacks everywhere; the first paint is always the finished
-layout. Rooms pages have their own dark theme
-(`prefers-color-scheme: dark`) and declare `color-scheme: light dark`,
-which also keeps Safari 27.3's Adaptive Dark Mode from repainting them;
-use `border-s-rule` / `var(--s-rule)` for rules that must show in both.
+Use `src/app/flight.css` for the marketing design, scoped to `.s-root`
+and the shared `.s-chrome` on case studies. The base components and tone
+variables live in `globals.css`. The earlier Rooms design is documented
+in `docs/ROOMS.md` for historical reference.
+
+Pair midnight navy (#10263c) with sky blue (#dcecf5) and ivory (#faf9f4).
+Use vermilion (#fa501c) for decorative accents. Use Bricolage Grotesque
+for headlines and body copy, Instrument Serif italic for emphasis, and
+small tracked capitals for section labels.
+
+The engraved swallow, computer and parcels are decorative WebP files in
+`public/`. Keep the homepage headline and actions clear of the swallow,
+including at intermediate widths. The header sits over the sky at the
+top of the homepage and becomes opaque on scroll. Keep primary actions
+keyboard accessible and preserve reduced motion support.
 
 ## 2. Porcelain (case studies `/projects/*`)
 

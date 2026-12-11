@@ -7,20 +7,11 @@ import { Reveal } from "../effects/Motion";
 import { Shell } from "../layout/Shell";
 import { PageHero } from "../layout/PageHero";
 import { CtaBand } from "../layout/CtaBand";
-import { SlabStack, type SlabColour } from "../ui/SlabStack";
 import { ButtonLink, CheckItem, Container, Eyebrow, FaqList } from "../ui/primitives";
 import { serviceTone } from "../ui/tones";
 import { Showcase } from "./Showcase";
 import { site } from "@/lib/site";
 
-/** The stack beside each hero ends on a white slab over the page's own colour. */
-const stackFor: Record<Service["slug"], readonly SlabColour[]> = {
-  websites: ["navy", "pink", "jade", "sun", "flame", "white"],
-  apps: ["navy", "pink", "jade", "sun", "cobalt", "white"],
-  "it-support": ["navy", "pink", "sun", "flame", "cobalt", "white"],
-  "social-media": ["navy", "jade", "sun", "flame", "cobalt", "white"],
-  seo: ["navy", "pink", "jade", "flame", "cobalt", "white"],
-};
 
 /**
  * One service page, rendered entirely from its `Service` entry. The
@@ -39,7 +30,6 @@ export function ServicePage({ service }: { service: Service }) {
       <PageHero
         eyebrow={`${service.pillar} · ${service.name}`}
         tone={serviceTone[service.slug]}
-        art={<SlabStack order={stackFor[service.slug]} />}
         title={
           <>
             {lead} <em>{emphasis}</em>

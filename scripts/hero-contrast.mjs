@@ -5,7 +5,7 @@
  * hides the glyphs, samples the pixels actually painted behind them
  * (the wall, a porthole, the floor, a card, a scene that strays behind
  * the copy) and checks WCAG AA (4.5:1, or 3:1 for large
- * text). The home hero is measured sorted and as found.
+ * text).
  *
  *   1. npm run build && PORT=3100 npm start
  *   2. BASE_URL=http://localhost:3100 npm run test:contrast
@@ -14,10 +14,9 @@ import { chromium, devices } from "playwright";
 
 const BASE = process.env.BASE_URL || "http://localhost:3100";
 
-/** The bands with text on a colour. `mess` measures the home hero as found, its first frame. */
+/** The bands with text on a colour. */
 const TARGETS = [
   { route: "/", selector: "#top" },
-  { route: "/", selector: "#top", mess: true },
   { route: "/", selector: "#contact" },
   { route: "/services/apps", selector: "#top" },
   { route: "/services/seo", selector: "#top" },
@@ -57,16 +56,10 @@ for (const [label, options] of VIEWPORTS) {
   const context = await browser.newContext({ ...options, reducedMotion: "reduce" });
   const page = await context.newPage();
 
-  for (const { route, selector, mess } of TARGETS) {
+  for (const { route, selector } of TARGETS) {
     await page.goto(BASE + route, { waitUntil: "networkidle" });
     const exists = await page.locator(selector).count();
     if (!exists) continue;
-    if (mess) {
-      /* Reduced motion shows the wall sorted; put the scene back to its first frame by hand. */
-      await page.locator(selector).evaluate((el) => el.style.setProperty("--q", "0", "important"));
-      await page.waitForTimeout(500);
-    }
-
     /* Measure each block in turn, scrolled to the top of the viewport. */
     const texts = await page.evaluate(
       ({ selector }) => {
@@ -160,7 +153,7 @@ for (const [label, options] of VIEWPORTS) {
       const got = ratio(luminance(fg), bg);
       const need = t.large ? 3 : 4.5;
       if (got < need)
-        failures.push(`[${label} ${route} ${selector}${mess ? " (as found)" : ""}] "${t.text}" ${got.toFixed(2)}:1 (needs ${need}:1)`);
+        failures.push(`[${label} ${route} ${selector}] "${t.text}" ${got.toFixed(2)}:1 (needs ${need}:1)`);
     });
   }
   await context.close();

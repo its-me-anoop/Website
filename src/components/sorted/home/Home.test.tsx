@@ -1,13 +1,13 @@
 import React from "react";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { LazyMotion } from "framer-motion";
 import domMax from "@/lib/motion-features";
 import { clients } from "@/lib/marketing/clients";
 import { auditChecks, featuredWork, projects } from "@/lib/marketing/content";
 import { services } from "@/lib/marketing/services";
 import { Home } from "./Home";
-import { pieces, scatterOf } from "./pieces";
+
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 
@@ -45,56 +45,12 @@ describe("Home", () => {
     expect(headings[0]).toHaveAccessibleName("Your digital side, sorted.");
   });
 
-  it("opens on the sticker wall as it was found, described once for assistive technology", () => {
+  it("offers direct paths to work and contact from the opening illustration", () => {
     renderHome();
-    const hero = document.getElementById("top")!;
-    expect(hero).toHaveAttribute("data-state", "mess");
-    const table = within(hero).getByRole("img", { name: /Twelve parts of an organisation's digital side/ });
-    expect(table.querySelectorAll(".sort-piece")).toHaveLength(pieces.length);
-    /* Both the problem and the fix are in the markup; CSS shows the one the scroll has reached. */
-    pieces.forEach((piece) => {
-      expect(within(table).getByText(piece.found)).toBeInTheDocument();
-      expect(within(table).getByText(piece.sorted)).toBeInTheDocument();
-    });
-  });
-
-  it("lets the scroll play the scene: no switch, one number for CSS to read, and a room that can hold", () => {
-    renderHome();
-    const hero = document.getElementById("top")!;
-    expect(within(hero).queryByRole("switch")).toBeNull();
-    expect(hero.style.getPropertyValue("--q")).toBe("0");
-    expect(hero.style.getPropertyValue("--count")).toBe(String(pieces.length));
-    expect(hero).toHaveAttribute("data-pin");
-    expect(hero.querySelector(".hero-pin")).not.toBeNull();
-    /* Each sticker knows its place in the order the dot visits them. */
-    const order = Array.from(hero.querySelectorAll<HTMLElement>(".sort-piece"), (el) => el.style.getPropertyValue("--n"));
-    expect(order).toEqual(pieces.map((_, i) => String(i)));
-  });
-
-  it("gives the travelling dot a place to start, in the headline, and one to end, in the footer's wordmark", () => {
-    const { container } = renderHome();
-    const slots = container.querySelectorAll('[data-dot="slot"]');
-    expect(slots).toHaveLength(2);
-    expect(document.getElementById("hero-title")).toContainElement(slots[0] as HTMLElement);
-    expect(container.querySelector("footer")).toContainElement(slots[1] as HTMLElement);
-    slots.forEach((slot) => expect(slot).toHaveAttribute("aria-hidden", "true"));
-  });
-
-  it("marks something for the dot to land on in every room", () => {
-    renderHome();
-    ["top", "clients", "services", "work", "audit", "studio", "process", "contact"].forEach((id) =>
-      expect(document.getElementById(id)!.querySelector("[data-dot]"), `#${id}`).not.toBeNull()
-    );
-    expect(document.getElementById("work")!.querySelectorAll("[data-dot-step]")).toHaveLength(featuredWork.length);
-  });
-
-  it("scatters the pieces the same way on the server and the client", () => {
-    expect(scatterOf(3)).toEqual(scatterOf(3));
-    expect(scatterOf(3)).not.toEqual(scatterOf(4));
-    pieces.forEach((_, i) => {
-      const s = scatterOf(i);
-      [s.rx, s.ry, s.rz].forEach((turn) => expect(Math.abs(turn)).toBeLessThanOrEqual(44));
-    });
+    const hero = within(document.getElementById("top")!);
+    expect(hero.getByRole("link", { name: "Start a project" })).toHaveAttribute("href", "/#contact");
+    expect(hero.getByRole("link", { name: "View work" })).toHaveAttribute("href", "/#work");
+    expect(hero.getByRole("presentation")).toHaveAttribute("src", "/flight.webp");
   });
 
   it("lists all five services as rows that open their pages", () => {
@@ -168,6 +124,20 @@ describe("Home", () => {
     tiles.forEach((tile) => expect(tile.querySelector("img")).not.toBeNull());
   });
 
+  it("filters the portfolio by project type and restores the full list", () => {
+    renderHome();
+    const work = within(document.getElementById("work")!);
+    for (const name of ["Websites", "Apps", "All work"]) {
+      const button = work.getByRole("button", { name });
+      fireEvent.click(button);
+      expect(button).toHaveAttribute("aria-pressed", "true");
+      const expected = featuredWork.filter(({ kind }) =>
+        name === "All work" || (name === "Websites" ? kind === "Website" : kind === "App" || kind === "Web app")
+      );
+      expect(work.getAllByRole("heading", { level: 3 }).map(h => h.textContent)).toEqual(expected.map(t => t.title));
+    }
+  });
+
   it("shows every project once, case studies internally and client sites in a new tab", () => {
     const { container } = renderHome();
     expect(container.querySelectorAll("[data-project-card]")).toHaveLength(projects.length);
@@ -238,30 +208,6 @@ describe("Home", () => {
     const studio = document.getElementById("studio")!;
     expect(within(studio).getByRole("heading", { level: 2 })).toHaveTextContent("The person you brief is the person who builds.");
     expect(within(studio).getByRole("img", { name: /Anoop Jose, founder of Flutterly/ })).toBeInTheDocument();
-  });
-
-  it("walks through eight rooms, each wall with the floor it ends on", () => {
-    renderHome();
-    const room = (id: string) => {
-      const el = document.getElementById(id)!;
-      return [Array.from(el.classList).find((c) => c.startsWith("tone-")), el.querySelector("[data-floor]")?.getAttribute("data-floor")];
-    };
-    expect(room("top")).toEqual(["tone-cobalt", "paper"]);
-    expect(room("clients")).toEqual(["tone-chalk", undefined]);
-    expect(room("services")).toEqual(["tone-navy", "pink"]);
-    expect(room("work")).toEqual(["tone-ochre", "bottle"]);
-    expect(room("audit")).toEqual(["tone-sky", "tomato"]);
-    expect(room("studio")).toEqual(["tone-sun", "paper"]);
-    expect(room("process")).toEqual(["tone-jade", "tomato"]);
-    expect(room("contact")).toEqual(["tone-flame", "cobalt"]);
-  });
-
-  it("types the studio's three lines on the hero's floor, where a screen reader can read them", () => {
-    renderHome();
-    const floor = document.getElementById("top")!.querySelector("[data-floor]")!;
-    expect(floor).not.toHaveAttribute("aria-hidden");
-    expect(within(floor as HTMLElement).getAllByRole("listitem")).toHaveLength(3);
-    expect(within(floor as HTMLElement).getByRole("link", { name: "Scroll to clients" })).toHaveAttribute("href", "#clients");
   });
 
   it("renders the four process steps and the footer contact details", () => {

@@ -2,7 +2,6 @@
 
 import { PageHero } from "../layout/PageHero";
 import { Shell } from "../layout/Shell";
-import { SlabStack } from "../ui/SlabStack";
 import { ButtonLink } from "../ui/primitives";
 
 /** 404: the one thing on the site that is not where it should be. */
@@ -12,7 +11,6 @@ export function NotFoundPage() {
       <PageHero
         eyebrow="Error 404"
         tone="tone-cobalt"
-        art={<SlabStack order={["navy", "pink", "jade", "sun", "flame", "white"]} />}
         title={
           <>
             This page is not <em>sorted</em> yet.

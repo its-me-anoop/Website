@@ -4,14 +4,9 @@ The site of **Flutterly Ltd**, the one-person studio of **Anoop Jose**
 (Reading, UK) for **websites, apps, IT support, social media and SEO**,
 with a specialism in accessible healthcare websites.
 
-The marketing pages (home, services, GP practices, care homes, packages,
-Clear Path, free audit, accessibility) run the
-["Rooms" design language](./docs/ROOMS.md): every section is a room
-with a wall of one flat colour and a floor of another, headlines in a
-heavy grotesque with one word in an italic serif, typewritten captions,
-pills for every control and five colours that code the five services.
-The home page opens on a cobalt wall where twelve stickers for the
-pieces of a digital side arrive askew and line up, fixed. Case-study pages (`/projects/*`)
+The marketing pages share a swallow mark, engraved illustrations, navy
+type and pale blue skies. See [Design context](./DESIGN.md) for the
+scope of the shared styles. Case-study pages (`/projects/*`)
 keep the light ["Porcelain" system](./docs/DESIGN-SYSTEM.md) for their
 content inside the Flutterly bar and footer (`ProductShell`), and five
 fictional sample sites under `/demo/*` each carry their own
@@ -70,28 +65,12 @@ the demo-site scopes.
   a prefilled email for the written follow-up. The engine lives in
   `src/lib/audit/` (see [`docs/AUDIT.md`](./docs/AUDIT.md)); the API is
   `GET /api/audit?url=…`, rate-limited, SSRF-guarded, nothing stored.
-  The bar is the hero action and the closing action on every page.
-- **The sticker wall**: the home hero is twelve stickers (website,
-  domain, email, backups, Wi-Fi, search…), askew with a problem showing.
-  As you scroll, the room holds still and the dot goes into each one's
-  red status light in turn; it straightens and the problem turns into
-  the fix. Then the dot goes into the contact pill. Without
-  JavaScript, and under reduced motion, the wall is simply sorted.
-- **The travelling dot**: one vermilion dot is carried down every page
-  and moves like a ball: it crouches, rolls off the rounded edge of what
-  it is on, is thrown in an arc, lands, bounces and settles. Some things
-  it becomes rather than lands on, taking the shape of a contact pill or
-  a sticker's status light, and it is drawn to what each page most wants
-  pressed. It starts in the headline and ends as the dot of the footer's
-  wordmark.
-- **A colour for each service**: cobalt, vermilion, mint, pink and sun
-  follow Websites, Apps, IT support, Social media and SEO from the
-  services index on the home page to each service's own page.
-- **Rooms**: each section of a page has its own wall and floor, with a
-  few things standing in it: an audit page pulled apart into its seven
-  scored layers, captures of live sites pinned up a degree off square,
-  the founder's portrait in an arch. The pink index pill opens the whole
-  site as cards on an ochre wall. All motion stops under reduced motion.
+- **Homepage** visitors can jump straight to contact or work, filter
+  projects by type, check a website, and meet the founder. All projects
+  are present on first render. The opening illustration sits below the
+  copy on narrow screens.
+- **Navigation** keeps contact visible as the visitor scrolls. The site
+  menu supports Escape and keyboard focus management.
 - **Showcase tabs**: an accessible tablist of the five sample sites,
   each shown as a browser capture with its phone, a five-up picker row,
   and arrow-key navigation.
