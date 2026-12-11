@@ -97,6 +97,7 @@ describe("DotTrail", () => {
     await run(3000);
     const dot = document.querySelector<HTMLElement>("[data-dot-trail]")!;
     expect(pill).toHaveAttribute("data-dot-on");
+    expect(dot).toHaveAttribute("data-outline");
     expect(parseFloat(dot.style.width)).toBe(240);
     expect(parseFloat(dot.style.height)).toBe(60);
     expect(Number(dot.style.opacity)).toBe(0);
@@ -104,6 +105,32 @@ describe("DotTrail", () => {
     first.remove();
     pill.remove();
     Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
+    vi.useRealTimers();
+  });
+
+  it("interrupts a roll without leaving two highlighted controls", async () => {
+    motion(true);
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame", "performance"] });
+    Object.defineProperty(window, "innerHeight", { value: 900, configurable: true });
+    const first = anchor("top", box(100, 450, 140, 40));
+    const { unmount } = render(<DotTrail />);
+    await run(60);
+    const second = anchor("top", box(600, 320, 100, 30));
+    second.setAttribute("data-dot-pin", "");
+    await run(80);
+    second.remove();
+    const final = anchor("into", box(200, 350, 100, 3));
+    final.setAttribute("data-dot-bar", "");
+    final.setAttribute("data-dot-pin", "");
+    await run(2200);
+    expect(first).not.toHaveAttribute("data-dot-on");
+    expect(final).toHaveAttribute("data-dot-on");
+    const dot = document.querySelector<HTMLElement>("[data-dot-trail]")!;
+    expect(dot).not.toHaveAttribute("data-outline");
+    expect(parseFloat(dot.style.height)).toBe(3);
+    unmount();
+    first.remove();
+    final.remove();
     vi.useRealTimers();
   });
 

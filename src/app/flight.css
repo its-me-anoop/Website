@@ -826,3 +826,64 @@
     }
   }
 }
+
+/* The period is the launch socket. It remains punctuation for assistive
+   technology and is painted locally until the moving dot takes over. */
+.flight #hero-title .flight-stop {
+  display: inline-block;
+  width: .15em;
+  height: .15em;
+  margin-left: .035em;
+  overflow: hidden;
+  vertical-align: baseline;
+  border-radius: 50%;
+  color: transparent;
+  background: var(--sunset);
+}
+.s-root .dot-trail {
+  --s-dot: var(--sunset);
+  background: var(--s-dot);
+  box-sizing: border-box;
+  color: var(--sunset);
+}
+.s-root .dot-trail:not([data-outline])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at 31% 30%, #fff9 0 7%, transparent 13%),
+    radial-gradient(circle at 40% 42%, transparent 42%, #81180047 85%);
+  transform: rotate(var(--roll, 0rad));
+}
+.s-root .dot-trail[data-outline] {
+  padding: 3px;
+  mask: linear-gradient(white,white) content-box,linear-gradient(white,white);
+  mask-composite: exclude;
+}
+.s-root [data-dot="into"][data-dot-on]:not([data-dot-hit]) {
+  animation: none;
+  box-shadow: 0 0 0 2px var(--sunset);
+}
+.s-root [data-dot="into"][data-dot-hit] {
+  animation: settle-ring .58s ease-out;
+}
+@keyframes settle-ring {
+  from {box-shadow: 0 0 0 0 transparent}
+  60% {box-shadow: 0 0 0 4px var(--sunset)}
+  to {box-shadow: 0 0 0 2px var(--sunset)}
+}
+.s-root [data-dot-bar][data-dot-on] {
+  animation: none !important;
+  box-shadow: none !important;
+}
+.s-root .flight-stop[data-dot-hit],
+.s-root .s-display em[data-dot-hit] {
+  animation: none;
+}
+.s-root:has(.menu-open) .dot-trail {visibility: hidden}
+/* Service rows retain their original colour classes on a navy surface. */
+.s-root #services .idx-item,
+.s-root #contact,
+.s-root #top {
+  --s-dot: var(--sunset);
+}

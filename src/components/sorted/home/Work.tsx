@@ -163,7 +163,7 @@ function WorkTile({ tile, index }: { tile: Tile; index: number }) {
           <h3 className="s-display text-[clamp(1.7rem,2.6vw,2.3rem)]">{tile.title}</h3>
           <p className="max-w-[560px] text-[16.5px] leading-[1.55] text-s-ink-soft">{tile.copy}</p>
         </div>
-        <Link href={tile.href} className="s-ul inline-flex min-h-11 items-center gap-1 font-semibold text-s-accent" {...linkProps}>
+        <Link href={tile.href} data-dot="top" data-dot-x="14px" className="s-ul inline-flex min-h-11 items-center gap-1 font-semibold text-s-accent" {...linkProps}>
           {tile.linkLabel}
           {external ? <ArrowUpRight size={17} strokeWidth={2.4} aria-hidden /> : null}
           {external ? <span className="sr-only"> (opens in a new tab)</span> : null}
@@ -219,7 +219,7 @@ export function Work() {
             <button key={name} type="button" aria-pressed={filter === name} onClick={() => choose(name)}>
               {name}
               {filter === name && (
-                <m.span aria-hidden className="filter-line" layoutId={motion ? "project-filter" : undefined}
+                <m.span aria-hidden data-dot="into" data-dot-bar className="filter-line" layoutId={motion ? "project-filter" : undefined}
                   transition={{ duration: .32, ease: EASE }} />
               )}
             </button>

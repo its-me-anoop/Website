@@ -30,7 +30,7 @@ const FOCUS = 0.5;
 const R = 7;
 
 /** What is drawn: a rounded box (a circle, when it is a ball) at a place, squashed or stretched. */
-type Shape = { x: number; y: number; w: number; h: number; radius: number; alpha: number; sx: number; sy: number; angle: number };
+type Shape = { x: number; y: number; w: number; h: number; radius: number; alpha: number; sx: number; sy: number; angle: number; outline?: boolean; roll?: number };
 
 /** One stretch of a move: `at` gives the shape `t` seconds in (`k` is the share done). */
 type Step = { time: number; at: (k: number, t: number) => Shape; enter?: () => void; thrown?: boolean };
@@ -66,9 +66,8 @@ function corner(value: string, width: number): number {
  * Some anchors it does not stand on but becomes. In a `slot` it grows
  * to fill a placeholder (the dot beside "sorted.", the dot of the
  * footer's wordmark). Going `into` an element it takes that element's
- * shape and colour and then lets the element itself show through, so a
- * button, an arrow's disc or a sticker's status light seems to be made
- * of it; when it leaves it comes back out of the same shape.
+ * outline and then hands the highlight over to the control. Thin
+ * bars fill completely. It leaves by contracting to a ball again.
  *
  * The element it arrives at is told (`data-dot-on` while the dot is
  * there, `data-dot-hit` for the moment of landing), so it can answer in
@@ -112,6 +111,10 @@ export function DotTrail() {
     let frame = 0;
     let quietSince = 0;
     let hitTimer = 0;
+    let hoverTimer = 0;
+    let departing: HTMLElement | null = null;
+    let requested: HTMLElement | null = null;
+    let requestUntil = 0;
     let surfaces = new WeakMap<HTMLElement, { rl: number; rr: number; bl: number; br: number }>();
 
     /* ── Reading the page ───────────────────────────────────── */
@@ -149,7 +152,7 @@ export function DotTrail() {
       const point = anchorPoint(mode, s, R);
       if (mode === "start") return ball(point.x, point.y);
       if (mode === "slot") return ball(point.x, point.y, { w: point.r * 2, h: point.r * 2, radius: point.r });
-      return { ...ball(point.x, point.y), w: s.width, h: s.height, radius: Math.min(s.rl, s.width / 2, s.height / 2), alpha: 0 };
+      return { ...ball(point.x, point.y), w: s.width, h: s.height, radius: Math.min(s.rl, s.width / 2, s.height / 2), alpha: 0, outline: !el.hasAttribute("data-dot-bar") };
     };
 
     const colourOf = (el: HTMLElement) => getComputedStyle(el).getPropertyValue("--s-dot").trim() || "";
@@ -188,10 +191,6 @@ export function DotTrail() {
           /* Come back out of the element: its shape, drawn in to a ball at its middle. */
           out.push({
             time: 0.22,
-            enter: () => {
-              const fill = getComputedStyle(from).backgroundColor;
-              if (fill && fill !== "rgba(0, 0, 0, 0)") dot.style.background = fill;
-            },
             at: (k) => {
               const home = rest(from);
               const e = easeOut(k);
@@ -221,7 +220,7 @@ export function DotTrail() {
                 const s = surfaceOf(from);
                 const span = surfaceSpan(s, R);
                 const x = mix(restAt(from, s), direction > 0 ? span.to : span.from, easeIn(k));
-                return keep(ball(x, rideY(s, x, R)));
+                return keep(ball(x, rideY(s, x, R), { roll: (x - x0) / R }));
               },
             });
           }
@@ -242,76 +241,79 @@ export function DotTrail() {
         return { x, y: rideY(s, x, R) };
       };
 
-      let offset = { x: 0, y: 0 };
       let taken: Shape = start;
-      let speed = 0;
       const first = landing();
+      let destination = first;
+      let trajectory: ReturnType<typeof throwArc>;
       const time = flightTime(Math.hypot(first.x - start.x, first.y - start.y));
 
       out.push({
         time,
         thrown: true,
         enter: () => {
-          const target = landing();
+          destination = landing();
           taken = last;
-          offset = { x: last.x - target.x, y: last.y - target.y };
+          trajectory = throwArc(taken, destination, time);
+          // Resolve the launch after any roll, then plan the rebounds from
+          // the vertical velocity at contact, including the change in height.
+          if (toMode === "top") appendRebounds(trajectory(time).vy);
           const colour = colourOf(to);
           if (colour) dot.style.background = colour;
         },
         at: (k, t) => {
           const target = landing();
-          const p = throwArc({ x: target.x + offset.x, y: target.y + offset.y }, target, time)(t);
-          speed = p.vy;
+          const p = trajectory(t);
+          // Keep the launch fixed in the viewport. Blend in movement of
+          // the landing surface with zero extra velocity at either end.
+          const follow = k * k * (3 - 2 * k);
           const shed = easeOut(k / 0.3);
           const pull = stretch(p.vx, p.vy);
           return keep({
-            x: p.x,
-            y: p.y,
+            x: p.x + (target.x - destination.x) * follow,
+            y: p.y + (target.y - destination.y) * follow,
             w: mix(taken.w, R * 2, shed),
             h: mix(taken.h, R * 2, shed),
             radius: mix(taken.radius, R, shed),
+            outline: taken.outline && shed < .99,
             alpha: Math.max(taken.alpha, Math.min(1, k * 6)),
             ...pull,
           });
         },
       });
 
-      if (toMode === "top") {
-        /* Land, bounce lower each time, and roll the rest of the way to rest. */
-        const list = bounces(time * 1300 + 300);
+      function appendRebounds(velocity: number) {
+        const list = bounces(velocity);
         const whole = list.reduce((sum, b) => sum + b.time, 0) + 0.24;
         let before = 0;
         const along = (elapsed: number) => {
           const s = surfaceOf(to);
-          const x = mix(landing().x, restAt(to, s), easeOut(elapsed / whole));
-          return { x, ground: rideY(s, x, R) };
+          const contact = landing().x;
+          const x = mix(contact, restAt(to, s), easeOut(elapsed / whole));
+          return { x, ground: rideY(s, x, R), roll: (x - contact) / R };
         };
         const hops = [...list.map((b) => ({ ...b, air: true })), { speed: 0, time: 0.24, air: false }];
         hops.forEach((hop, i) => {
           const since = before;
           /* How hard it came down on to this hop: the throw for the first, the bounce before for the rest. */
-          const down = i === 0 ? () => speed : () => list[i - 1].speed;
+          const down = i === 0 ? () => velocity : () => list[i - 1].speed;
           out.push({
             time: hop.time,
             enter: i === 0 ? () => arrive(to) : undefined,
             at: (_k, t) => {
-              const { x, ground } = along(since + t);
+              const { x, ground, roll } = along(since + t);
               const flat = impact(down()) * Math.max(0, 1 - t / 0.11);
               const up = hop.air ? bounceHeight(hop.speed, t) : 0;
-              return keep(ball(x, ground - up + flat * R, { sx: 1 + flat * 0.8, sy: 1 - flat }));
+              return keep(ball(x, ground - up + flat * R, { sx: 1 + flat * 0.8, sy: 1 - flat, roll }));
             },
           });
           before += hop.time;
         });
-      } else if (toMode === "into") {
-        /* Become the element: its shape and colour, a little too large and back, then let it show through. */
+      }
+      if (toMode === "into") {
+        // Grow into a contour around text or a solid line beneath a filter.
         out.push({
           time: 0.3,
-          enter: () => {
-            arrive(to);
-            const fill = getComputedStyle(to).backgroundColor;
-            if (fill && fill !== "rgba(0, 0, 0, 0)") dot.style.background = fill;
-          },
+          enter: () => arrive(to),
           at: (k) => {
             const home = rest(to);
             const e = overshoot(k);
@@ -319,7 +321,7 @@ export function DotTrail() {
           },
         });
         out.push({ time: 0.22, at: (k) => keep({ ...rest(to), alpha: 1 - easeOut(k) }) });
-      } else {
+      } else if (toMode !== "top") {
         /* Fill the slot, or settle beside the line. */
         out.push({
           time: 0.34,
@@ -338,6 +340,8 @@ export function DotTrail() {
 
     let drawn = { w: 0, h: 0, radius: 0, alpha: -1 };
     const draw = (s: Shape) => {
+      dot.toggleAttribute("data-outline", !!s.outline);
+      if (s.roll !== undefined) dot.style.setProperty("--roll", s.roll + "rad");
       if (Math.abs(s.w - drawn.w) > 0.2 || Math.abs(s.h - drawn.h) > 0.2) {
         dot.style.width = `${s.w.toFixed(1)}px`;
         dot.style.height = `${s.h.toFixed(1)}px`;
@@ -350,23 +354,39 @@ export function DotTrail() {
 
     /* ── Every frame ────────────────────────────────────────── */
 
+    const scope = dot.closest(".s-root") ?? document;
+    // The anchor graph changes on filtering and route updates, but not
+    // on each frame of a throw. Only geometry needs live measurements.
+    const readRoute = () => Array.from(scope.querySelectorAll<HTMLElement>(
+      "[data-dot], [data-dot-em] em, .s-root h2.s-display em"
+    ), anchor => ({
+      anchor,
+      list: anchor.dataset.dot === "steps"
+        ? Array.from(anchor.querySelectorAll<HTMLElement>("[data-dot-step]")).filter(
+            el => el.closest('[data-dot="steps"]') === anchor && !el.parentElement?.closest("[data-dot-step]")
+          )
+        : null,
+    }));
+    let route = readRoute();
     const tick = (now: number) => {
       const height = window.innerHeight;
       /* Over the last screen of the page the eye's line sinks to the foot of the window, so the dot can reach the last thing on it. */
       const left = root.scrollHeight - height - window.scrollY;
       const focus = height * (FOCUS + (1 - FOCUS) * Math.max(0, Math.min(1, 1 - left / height)));
 
-      const anchors = Array.from(document.querySelectorAll<HTMLElement>("[data-dot], [data-dot-em] em, .s-root h2.s-display em"));
       const targets: HTMLElement[] = [];
-      const candidates: Candidate[] = anchors.map((anchor, id) => {
+      const candidates: Candidate[] = route.map(({ anchor, list }, id) => {
         const box = anchor.getBoundingClientRect();
-        const pinned = anchor.hasAttribute("data-dot-pin");
+        const pinned = anchor.hasAttribute("data-dot-pin") ||
+          (anchor.hasAttribute("data-dot-home") && window.scrollY < 32 && now >= requestUntil) ||
+          (anchor.dataset.dot === "slot" && !!anchor.closest("footer") && left <= 2) ||
+          (requested === anchor && now < requestUntil);
         const pull = parseFloat(anchor.dataset.dotPull ?? "") || 0;
-        if (anchor.dataset.dot === "steps") {
-          /* Its own steps only: not those of a list nested in it, nor the ticks inside one of its cards. */
-          const list = Array.from(anchor.querySelectorAll<HTMLElement>("[data-dot-step]")).filter(
-            (el) => el.closest('[data-dot="steps"]') === anchor && !el.parentElement?.closest("[data-dot-step]")
-          );
+        if (box.bottom < 0 || box.top > height || !box.width) {
+          targets.push(anchor);
+          return { id, y: 0, visible: false, pinned };
+        }
+        if (list) {
           const step = pickStep(
             list.map((el) => {
               const b = el.getBoundingClientRect();
@@ -387,11 +407,26 @@ export function DotTrail() {
         return { id, y, visible: box.width > 0 && y > 8 && y < height && !waiting, pinned, pull };
       });
       const picked = pickAnchor(candidates, focus, on ? targets.indexOf(on) : null);
-      const next = picked === null ? on : targets[picked];
+      const next = picked === null ? (on?.isConnected ? on : null) : targets[picked];
+      if (!next && on) {
+        leave(on);
+        leave(departing);
+        on = departing = null;
+        shape = null;
+        steps = [];
+        dot.style.opacity = "0";
+        drawn.alpha = 0;
+      }
 
       if (next && next !== on) {
         if (shape) {
-          const settled = steps.length === 0;
+          leave(departing);
+          departing = null;
+          const source = on?.isConnected ? on.getBoundingClientRect() : null;
+          const settled = steps.length === 0 && !!source && source.bottom > 0 && source.top < height;
+          if (!settled && (shape.y < 0 || shape.y > height || shape.alpha === 0)) {
+            shape = ball(shape.x, Math.max(R, Math.min(height - R, shape.y)));
+          }
           const previous = on;
           if (!settled) leave(on);
           steps = plan(previous, next, shape, settled);
@@ -399,7 +434,12 @@ export function DotTrail() {
             /* It is still on what it is leaving until the throw: let go of it then. */
             const throwStep = steps.find((step) => step.thrown);
             const enter = throwStep?.enter;
-            if (throwStep) throwStep.enter = () => (leave(previous), enter?.());
+            departing = previous;
+            if (throwStep) throwStep.enter = () => {
+              leave(previous);
+              departing = null;
+              enter?.();
+            };
           }
         } else {
           /* The first anchor is simply where the dot is: no arrival to play. */
@@ -416,6 +456,9 @@ export function DotTrail() {
       if (on) {
         while (steps.length && now - stepStart >= steps[0].time * 1000) {
           stepStart += steps[0].time * 1000;
+          // Finish the step exactly even on slow frames, so takeoff
+          // starts at the edge and impact has the right speed.
+          steps[0].at(1, steps[0].time);
           steps.shift();
           steps[0]?.enter?.();
         }
@@ -434,6 +477,7 @@ export function DotTrail() {
     };
 
     const wake = () => {
+      if (!dot.isConnected) return;
       quietSince = performance.now();
       if (!frame) frame = requestAnimationFrame(tick);
     };
@@ -442,6 +486,48 @@ export function DotTrail() {
       wake();
     };
 
+    // Let deliberate interaction briefly take precedence over scroll.
+    const guide = (event: Event) => {
+      if (!(event.target instanceof Element)) return;
+      const filters = event.target.closest(".work-filters");
+      if (filters && event.type === "click") {
+        // React swaps the active underline when it commits the new filter.
+        queueMicrotask(() => {
+          requested = filters.querySelector("[data-dot-bar]");
+          requestUntil = performance.now() + 1050;
+          if (dot.isConnected) wake();
+        });
+        return;
+      }
+      const control = event.target.closest("a, button, form");
+      if (!control || control.closest("header")) return;
+      const target = control.matches("[data-dot]") ? control : control.querySelector("[data-dot]");
+      if (!(target instanceof HTMLElement)) return;
+      requested = target;
+      requestUntil = performance.now() + 1400;
+      wake();
+    };
+    // Ignore incidental crossings. A short pause over a link is a
+    // useful signal even when the visitor has stopped scrolling.
+    const cancelHover = () => window.clearTimeout(hoverTimer);
+    const hover = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse" || !(event.target instanceof Element)) return;
+      const control = event.target.closest("a,button");
+      if (!control || (event.relatedTarget instanceof Node && control.contains(event.relatedTarget))) return;
+      cancelHover();
+      if (!control.closest("main") || control.closest(".work-filters")) return;
+      hoverTimer = window.setTimeout(() => {
+        if (control.matches(":hover")) guide(event);
+      }, 180);
+    };
+    document.addEventListener("pointerover", hover);
+    const changes = new MutationObserver(() => {
+      route = readRoute();
+      wake();
+    });
+    changes.observe(scope, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-dot", "data-dot-step"] });
+    document.addEventListener("focusin", guide);
+    document.addEventListener("click", guide);
     window.addEventListener("scroll", wake, { passive: true });
     window.addEventListener("resize", resized);
     const sizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(resized);
@@ -451,10 +537,16 @@ export function DotTrail() {
     return () => {
       cancelAnimationFrame(frame);
       window.clearTimeout(hitTimer);
+      document.removeEventListener("focusin", guide);
+      document.removeEventListener("click", guide);
       window.removeEventListener("scroll", wake);
       window.removeEventListener("resize", resized);
+      cancelHover();
+      document.removeEventListener("pointerover", hover);
+      changes.disconnect();
       sizes?.disconnect();
       leave(on);
+      leave(departing);
       root.classList.remove("dot-live");
     };
   }, [motion]);

@@ -15,7 +15,7 @@ function CopyEmail() {
     }
   }
   return (
-    <button type="button" className="copy-email" onClick={copy} onBlur={() => setStatus("Copy email")}>
+    <button type="button" data-dot="top" className="copy-email" onClick={copy} onBlur={() => setStatus("Copy email")}>
       {status === "Email copied" ? <Check aria-hidden size={18} /> : <Copy aria-hidden size={18} />}
       <span role="status">{status}</span>
     </button>
