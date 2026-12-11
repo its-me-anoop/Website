@@ -492,38 +492,16 @@ p {
   animation: float-y 6s var(--ease-in-out) infinite;
 }
 
-/* Route enter (app/template.tsx). A CSS animation with no fill mode:
-   once it finishes the wrapper carries no transform, so the fixed nav
-   stays anchored to the viewport rather than to the page. No opacity
-   (a page that first paints transparent never records an LCP) and no
-   filter (it rasterises the whole page as one layer on iOS Safari). */
+/* Animate the opening content only. The fixed header and the page
+   beneath hash destinations stay in place throughout navigation. */
 @keyframes route-enter {
-  from {
-    transform: translateY(10px);
-  }
+  from { transform: translateY(24px); opacity: .62; }
 }
-.route-enter {
-  animation: route-enter 0.45s var(--s-ease);
-}
-
-/* Between pages (template.tsx): five curtains, one per wall colour,
-   cover the new page and lift away one after another. They never
-   render on the first load, so they cannot delay first paint. */
-.route-flaps {
-  position: fixed;
-  inset: 0;
-  z-index: 190;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  pointer-events: none;
-}
-.route-flaps span {
-  animation: route-flap 0.7s cubic-bezier(0.65, 0, 0.35, 1) both;
-  animation-delay: calc(var(--i) * 60ms);
-}
-@keyframes route-flap {
-  to {
-    transform: translateY(-101%);
+@media (prefers-reduced-motion: no-preference) {
+  .route-enter .s-root #top .studio-print,
+  .route-enter .s-root .flight-copy,
+  .route-enter > main > :first-child {
+    animation: route-enter .58s var(--s-ease);
   }
 }
 
@@ -2044,7 +2022,6 @@ body:has(.demo-physio-root) > a[href="#main"]:focus {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .route-enter { animation: none; }
-  .route-flaps { display: none; }
   /* Stable SSR styles; reduced-motion content is visible before hydration. */
   .s-reveal { opacity: 1 !important; transform: none !important; }
   *, *::before, *::after {

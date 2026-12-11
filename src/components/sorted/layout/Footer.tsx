@@ -25,7 +25,7 @@ export function Footer({ credit }: { credit?: ReactNode } = {}) {
         <div className="grid gap-14 xl:grid-cols-[1fr_2.5fr]">
           <div>
             <div data-dot="top" data-dot-x="22px" className="flex w-fit items-center gap-3">
-              <Mark />
+              <Mark size={44} />
               <span className="s-display text-[30px]">Flutterly</span>
             </div>
             <p className="mt-5 max-w-[360px] text-[16px] leading-[1.6] text-s-ink-soft">

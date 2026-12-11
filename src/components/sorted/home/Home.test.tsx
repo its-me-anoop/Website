@@ -48,9 +48,16 @@ describe("Home", () => {
   it("offers direct paths to work and contact from the opening illustration", () => {
     renderHome();
     const hero = within(document.getElementById("top")!);
-    expect(hero.getByRole("link", { name: "Start a project" })).toHaveAttribute("href", "/#contact");
-    expect(hero.getByRole("link", { name: "View work" })).toHaveAttribute("href", "/#work");
+    expect(hero.getByRole("link", { name: "Start a project" })).toHaveAttribute("href", "#contact");
+    expect(hero.getByRole("link", { name: "View work" })).toHaveAttribute("href", "#work");
     expect(hero.getByRole("presentation")).toHaveAttribute("src", "/flight.webp");
+  });
+
+  it("uses the original logo throughout the studio", () => {
+    const { container } = renderHome();
+    for (const selector of ["header", "#studio figcaption", "footer"]) {
+      expect(container.querySelector(selector + " img")?.getAttribute("src")).toContain("flutterly-logo.png");
+    }
   });
 
   it("lists all five services as rows that open their pages", () => {
@@ -83,7 +90,7 @@ describe("Home", () => {
 
   it("points the nav and hero at the contact section, which offers email", () => {
     renderHome();
-    expect(linksTo("/#contact").length).toBeGreaterThanOrEqual(2);
+    expect(linksTo("/#contact").length + linksTo("#contact").length).toBeGreaterThanOrEqual(2);
     const contact = document.getElementById("contact")!;
     expect(within(contact).getAllByRole("link").some((a) => a.getAttribute("href") === "mailto:anoop@flutterly.co.uk")).toBe(true);
   });

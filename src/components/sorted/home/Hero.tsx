@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 
 export function Hero() {
@@ -28,12 +27,12 @@ export function Hero() {
           to, from first idea to ongoing care.
         </p>
         <div className="flight-actions">
-          <Link href="/#contact">
+          <a href="#contact">
             Start a project <ArrowUpRight aria-hidden size={20} />
-          </Link>
-          <Link href="/#work">
+          </a>
+          <a href="#work">
             View work <ArrowDown aria-hidden size={18} />
-          </Link>
+          </a>
         </div>
       </div>
     </section>

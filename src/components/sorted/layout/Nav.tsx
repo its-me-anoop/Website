@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { ArrowRight, ArrowUpRight, X } from "lucide-react";
 import { navLinks } from "@/lib/marketing/content";
 import { serviceHref, services } from "@/lib/marketing/services";
-import { Dot } from "../ui/Room";
+
 import { serviceTone } from "../ui/tones";
 import { site } from "@/lib/site";
 
@@ -31,6 +31,20 @@ export function Nav() {
     return () => window.removeEventListener("scroll", update);
   }, []);
   const pathname = usePathname();
+  const [chapter, setChapter] = useState("");
+  useEffect(() => {
+    if (pathname !== "/" || !window.IntersectionObserver) return;
+    const sections = document.querySelectorAll<HTMLElement>("#main > section[id]");
+    // A narrow reading band below the header works for tall sections too.
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) setChapter(entry.target.id);
+      }
+    }, { rootMargin: "-30% 0px -69% 0px" });
+    sections.forEach(section => observer.observe(section));
+    return () => observer.disconnect();
+  }, [pathname]);
+
   const sheetRef = useRef<HTMLElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
@@ -77,6 +91,14 @@ export function Nav() {
   const isActive = (href: string) =>
     !href.includes("#") && (pathname === href || !!pathname?.startsWith(`${href}/`));
 
+  function current(href: string) {
+    if (isActive(href)) return "page";
+    if (pathname === "/" && (href === "/#" + chapter || (chapter === "services" && href === "/services"))) {
+      return "location";
+    }
+    return undefined;
+  }
+
   const close = () => setOpen(false);
 
   return (
@@ -87,9 +109,9 @@ export function Nav() {
           aria-label="Flutterly home"
           className="pointer-events-auto flex h-12 shrink-0 items-center gap-2 rounded-full border-[1.5px] border-s-navy bg-s-chalk pl-2 pr-4 text-s-navy sm:h-[52px] sm:pr-5"
         >
-          <Mark />
+          <Mark priority />
           <span className="s-display text-[20px] sm:text-[22px]">Flutterly</span>
-          <Dot className="text-[26px]" />
+
         </Link>
 
         <nav
@@ -100,20 +122,20 @@ export function Nav() {
             <Link
               key={link.href}
               href={link.href}
-              aria-current={isActive(link.href) ? "page" : undefined}
+              aria-current={current(link.href)}
               className="group flex h-10 items-center gap-1.5 rounded-full px-3.5 text-[15px] font-semibold text-[#3a3836] transition-colors hover:bg-s-chalk-2 hover:text-s-navy aria-[current=page]:text-s-navy xl:px-4"
             >
               {link.label}
-              {isActive(link.href) ? <Dot className="text-[22px]" /> : null}
+
             </Link>
           ))}
         </nav>
 
         <div className="pointer-events-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <Link href="/free-audit" className="s-key s-key-plain hidden h-12 border-[1.5px] border-s-navy px-5 text-[15px] sm:h-[52px] md:inline-flex lg:hidden xl:inline-flex">
+          <Link href="/free-audit" aria-current={pathname === "/" && chapter === "audit" ? "location" : current("/free-audit")} className="s-key s-key-plain hidden h-12 border-[1.5px] border-s-navy px-5 text-[15px] sm:h-[52px] md:inline-flex lg:hidden xl:inline-flex">
             Free audit
           </Link>
-          <Link href={site.contact.href} className="s-key h-12 border-[1.5px] border-s-navy px-4 text-[15px] [--key-edge:#ff6a3d] [--key-face:var(--s-flame)] [--key-ink:var(--s-navy)] sm:h-[52px] sm:px-5">
+          <Link href={site.contact.href} aria-current={current(site.contact.href)} className="s-key h-12 border-[1.5px] border-s-navy px-4 text-[15px] [--key-edge:#ff6a3d] [--key-face:var(--s-flame)] [--key-ink:var(--s-navy)] sm:h-[52px] sm:px-5">
             {site.contact.label} <ArrowUpRight size={17} aria-hidden />
           </Link>
           <button
@@ -161,7 +183,7 @@ export function Nav() {
                       href={link.href}
                       onClick={close}
                       data-index-stop
-                      aria-current={isActive(link.href) ? "page" : undefined}
+                      aria-current={current(link.href)}
                       className="menu-card group flex h-full flex-col gap-3 rounded-[24px] bg-s-chalk p-2.5 pb-4 text-s-navy sm:p-3 sm:pb-5"
                       style={{ "--tilt": `${card.tilt}deg`, "--i": i } as CSSProperties}
                     >

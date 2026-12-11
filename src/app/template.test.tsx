@@ -4,7 +4,7 @@ import { act, render, screen } from "@testing-library/react";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/services" }));
 
-/* The module keeps "has the first page mounted?" state, so each test gets a fresh copy. */
+
 let Template: (props: { children: React.ReactNode }) => React.ReactNode;
 beforeEach(async () => {
   vi.resetModules();
@@ -42,13 +42,10 @@ describe("route template", () => {
     expect(flaps(container)).toBeNull();
   });
 
-  it("covers later in-app navigations with five flaps, hidden from assistive technology", () => {
-    const first = render(<Template><p>first</p></Template>);
-    expect(flaps(first.container)).toBeNull();
-    first.unmount();
-    const next = render(<Template><p>next</p></Template>);
-    const cover = flaps(next.container);
-    expect(cover).toHaveAttribute("aria-hidden", "true");
-    expect(cover?.children).toHaveLength(5);
+  it("keeps later destinations visible without a covering layer", () => {
+    render(<Template><p>first</p></Template>).unmount();
+    const next = render(<Template><main>next</main></Template>);
+    expect(flaps(next.container)).toBeNull();
+    expect(screen.getByRole("main")).toBeVisible();
   });
 });

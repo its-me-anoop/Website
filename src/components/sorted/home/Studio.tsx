@@ -34,7 +34,7 @@ export function Studio() {
               <figcaption className="tone-white flex flex-col gap-3 rounded-b-[20px] px-5 pb-5 pt-4">
                 <span className="flex items-center justify-between gap-3">
                   <span className="flex items-center gap-2.5">
-                    <Mark />
+                    <Mark size={28} />
                     <span className="s-display text-[19px]">Flutterly</span>
                   </span>
                   <span aria-hidden className="s-label text-[12.5px] text-s-muted">

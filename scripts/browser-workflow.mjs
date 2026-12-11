@@ -251,8 +251,15 @@ const mobile = await browser.newContext({ ...devices["iPhone 13"] });
 
   if (!(await page.locator("#top img").evaluate(img => img.naturalWidth > 0)))
     note("home", "the opening illustration did not load");
+  await page.locator("#work").evaluate(el => {
+    window.scrollTo({ top: el.getBoundingClientRect().top + scrollY + 1300, behavior: "instant" });
+  });
   for (const label of ["Websites", "Apps", "All work"]) {
     await page.getByRole("button", { name: label, exact: true }).click();
+    await page.waitForTimeout(550);
+    const top = await page.locator(".work-grid").evaluate(el => el.getBoundingClientRect().top);
+    const bottom = await page.locator(".work-filters").evaluate(el => el.getBoundingClientRect().bottom);
+    if (top < bottom || top > bottom + 100) note("home", "filtered work is outside the reading area");
     const count = await page.locator("[data-project-card]").count();
     if (label === "All work" ? count !== projects : count === 0 || count >= projects)
       note("home", `unexpected count for ${label}: ${count}`);

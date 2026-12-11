@@ -1,4 +1,7 @@
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { m } from "framer-motion";
+import { EASE } from "../effects/Motion";
+import { useMotionAllowed } from "../effects/hooks";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -127,17 +130,23 @@ const kindClass: Record<Tile["kind"], string> = {
 };
 
 function WorkTile({ tile, index }: { tile: Tile; index: number }) {
+  const motion = useMotionAllowed();
   const external = isExternal(tile.href);
   const linkProps = external ? { target: "_blank", rel: "noopener noreferrer" } : {};
-  const left = index % 2 === 1;
+  const sourceIndex = featuredWork.indexOf(tile);
+  const left = sourceIndex % 2 === 1;
   return (
-    <article className="tone-white flex min-w-0 flex-col" data-project-card data-dot-step data-dot-x="-34px">
+    <m.article
+      layout={motion ? "position" : false}
+      initial={false}
+      transition={{ layout: { duration: .46, ease: EASE } }}
+      className="tone-white flex min-w-0 flex-col" data-project-card data-dot-step data-dot-x="-34px">
       <Link
         href={tile.href}
         tabIndex={-1}
         aria-hidden="true"
         className="shot flex h-[clamp(280px,32vw,450px)] items-center justify-center overflow-hidden rounded-[24px]"
-        style={{ "--tilt": left ? "2.2deg" : "-2.2deg", background: mats[index % mats.length] } as CSSProperties}
+        style={{ "--tilt": left ? "2.2deg" : "-2.2deg", background: mats[sourceIndex % mats.length] } as CSSProperties}
         {...linkProps}
       >
         <TileMedia tile={tile} />
@@ -160,7 +169,7 @@ function WorkTile({ tile, index }: { tile: Tile; index: number }) {
           {external ? <span className="sr-only"> (opens in a new tab)</span> : null}
         </Link>
       </div>
-    </article>
+    </m.article>
   );
 }
 
@@ -168,6 +177,26 @@ const filters = ["All work", "Websites", "Apps"] as const;
 
 export function Work() {
   const [filter, setFilter] = useState<(typeof filters)[number]>("All work");
+  const motion = useMotionAllowed();
+  const grid = useRef<HTMLDivElement>(null);
+
+  const resetPosition = useRef(false);
+  useLayoutEffect(() => {
+    if (!resetPosition.current) return;
+    resetPosition.current = false;
+    grid.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [filter]);
+
+  function choose(next: (typeof filters)[number]) {
+    if (filter === next) return;
+    // Once the first row has scrolled behind the pinned bar, start
+    // the new results just below it, after the grid has resized.
+    const list = grid.current;
+    resetPosition.current = !!list && list.getBoundingClientRect().top <
+      (list.previousElementSibling?.getBoundingClientRect().bottom ?? 0);
+    setFilter(next);
+  }
+
   const visible = featuredWork.filter(tile =>
     filter === "All work" || (filter === "Websites" ? tile.kind === "Website" : tile.kind !== "Website")
   );
@@ -187,13 +216,17 @@ export function Work() {
         </div>
         <div className="work-filters" role="group" aria-label="Filter projects">
           {filters.map(name => (
-            <button key={name} type="button" aria-pressed={filter === name} onClick={() => setFilter(name)}>
+            <button key={name} type="button" aria-pressed={filter === name} onClick={() => choose(name)}>
               {name}
+              {filter === name && (
+                <m.span aria-hidden className="filter-line" layoutId={motion ? "project-filter" : undefined}
+                  transition={{ duration: .32, ease: EASE }} />
+              )}
             </button>
           ))}
+          <span className="result-count" role="status">{visible.length} projects</span>
         </div>
-        <span className="sr-only" role="status">{visible.length} projects</span>
-        <div data-dot="steps" className="work-grid">
+        <div ref={grid} data-dot="steps" className="work-grid">
           {visible.map((tile, i) => (
             <WorkTile key={tile.key} tile={tile} index={i} />
           ))}

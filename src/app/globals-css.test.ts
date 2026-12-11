@@ -102,8 +102,8 @@ describe("motion that respects the visitor", () => {
     expect(reduced).toMatch(/\.hero-scene \{\s*--q: 99 !important;/);
   });
 
-  it("removes the route flaps under reduced motion", () => {
-    expect(css).toMatch(/\.route-flaps \{ display: none; \}/);
+  it("only animates page entrances when motion is allowed", () => {
+    expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{[^@]*animation: route-enter/);
   });
 
   it.each(["@keyframes s-word", "@keyframes s-rise", "@keyframes route-enter", "@keyframes sort-bob", "@keyframes dot-hit", "@keyframes stack-settle"])(

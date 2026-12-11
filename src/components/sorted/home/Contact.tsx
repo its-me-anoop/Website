@@ -1,13 +1,27 @@
-import { ArrowRight } from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, Check, Copy } from "lucide-react";
 import { site } from "@/lib/site";
 import { Floor, Porthole } from "../ui/Room";
 import { Container } from "../ui/primitives";
 
-/**
- * The close: one question on the vermilion wall beside a sun-yellow
- * porthole, and the email address as the one action, and a cobalt
- * floor. The free audit has its own room above.
- */
+function CopyEmail() {
+  const [status, setStatus] = useState("Copy email");
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(site.email);
+      setStatus("Email copied");
+    } catch {
+      setStatus("Select the address to copy");
+    }
+  }
+  return (
+    <button type="button" className="copy-email" onClick={copy} onBlur={() => setStatus("Copy email")}>
+      {status === "Email copied" ? <Check aria-hidden size={18} /> : <Copy aria-hidden size={18} />}
+      <span role="status">{status}</span>
+    </button>
+  );
+}
+
 export function Contact() {
   return (
     <section id="contact" aria-labelledby="contact-title" className="tone-flame relative isolate scroll-mt-20 overflow-hidden">
@@ -21,6 +35,7 @@ export function Contact() {
             {site.email}
             <ArrowRight size={20} strokeWidth={2.6} aria-hidden className="transition-transform duration-300 group-hover/btn:translate-x-1" />
           </a>
+          <CopyEmail />
         </div>
         <p className="max-w-[520px] border-t-[1.5px] border-s-ink pt-6 text-[17.5px] font-medium leading-[1.5] text-s-ink">
           A reply within one working day, from the person who will do the work.

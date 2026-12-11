@@ -4,7 +4,7 @@ The site of **Flutterly Ltd**, the one-person studio of **Anoop Jose**
 (Reading, UK) for **websites, apps, IT support, social media and SEO**,
 with a specialism in accessible healthcare websites.
 
-The marketing pages share a swallow mark, engraved illustrations, navy
+The marketing pages share the original butterfly logo, engraved illustrations, navy
 type and pale blue skies. See [Design context](./DESIGN.md) for the
 scope of the shared styles. Case-study pages (`/projects/*`)
 keep the light ["Porcelain" system](./docs/DESIGN-SYSTEM.md) for their
