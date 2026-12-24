@@ -1375,3 +1375,8 @@ html:has(.studio-home) body {
     }
   }
 }
+
+/* Resizing under reduced motion must never transition inherited font metrics. */
+.flight #hero-title, .flight #hero-title em {
+  transition: none !important;
+}
