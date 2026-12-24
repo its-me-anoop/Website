@@ -7,7 +7,7 @@ import { CtaBand } from "../layout/CtaBand";
 import { PageHero } from "../layout/PageHero";
 import { Shell } from "../layout/Shell";
 import { AuditBar, ButtonLink, CheckItem, Container, Eyebrow, SectionIntro } from "../ui/primitives";
-import { XRay } from "../ui/XRay";
+import { XRayStage } from "@/components/kaleido/XRayStage";
 
 const steps = [
   {
@@ -48,7 +48,7 @@ const instantVsWritten = [
 ] as const;
 
 /** The sheet colours of the exploded page, in audit order, as tone classes. */
-const sheetTones = ["tone-white", "tone-sun", "tone-cobalt", "tone-pink", "tone-jade", "tone-flame", "tone-navy"] as const;
+const sheetTones = ["tone-sun", "tone-flame", "tone-sky", "tone-pink", "tone-jade", "tone-ochre", "tone-navy"] as const;
 
 /**
  * /free-audit: the indexable landing page for the instant audit. The
@@ -63,7 +63,7 @@ export function AuditLanding() {
       <PageHero
         eyebrow="Free website audit"
         tone="tone-sky"
-        art={<XRay active={active} />}
+        art={<XRayStage active={active} onHover={setActive} className="h-[min(56svh,520px)]" />}
         title={
           <>
             Find out how your website <em>really</em> performs.
@@ -94,7 +94,7 @@ export function AuditLanding() {
             }
             copy="Each area is weighted by how much it affects the people your website serves. Accessibility and content count most: accessibility and clear content help visitors find what they need and take the next step."
           />
-          <ol data-dot="steps" className="mt-14 grid gap-4 sm:grid-cols-2 wide:grid-cols-4" onPointerLeave={() => setActive(null)}>
+          <ol className="mt-14 grid gap-4 sm:grid-cols-2 wide:grid-cols-4" onPointerLeave={() => setActive(null)}>
             {auditChecks.map((check, i) => (
               <Reveal
                 as="li"
@@ -105,9 +105,7 @@ export function AuditLanding() {
               >
                 <article
                   onPointerEnter={() => setActive(i)}
-                  data-dot-step
-                  data-dot-x="-36px"
-                  className={`${sheetTones[i]} dot-lift flex h-full flex-col rounded-[24px] p-6`}
+                  className={`${sheetTones[i]} flex h-full flex-col wing-corners p-6`}
                 >
                   <span aria-hidden className="s-display s-num text-[44px]">
                     0{i + 1}
@@ -131,10 +129,10 @@ export function AuditLanding() {
               </>
             }
           />
-          <ol data-dot="steps" className="mt-14 grid gap-5 md:grid-cols-3">
+          <ol className="mt-14 grid gap-5 md:grid-cols-3">
             {steps.map((step, i) => (
               <Reveal as="li" key={step.title} turn={1} delay={i * 0.12} className="h-full">
-                <article data-dot-step data-dot-x="-36px" className="dot-lift tone-white relative h-full rounded-[24px] p-7">
+                <article className="tone-white relative h-full wing-corners p-7">
                   <p className="s-label inline-flex rounded-full bg-s-navy px-2 py-1.5 text-[12.5px] leading-none text-white">STEP {i + 1}</p>
                   <h3 className="s-display mt-7 text-[25px]">{step.title}</h3>
                   <p className="mt-3 text-[15.5px] leading-[1.6] text-s-ink-soft">{step.copy}</p>
@@ -151,10 +149,10 @@ export function AuditLanding() {
               {instantVsWritten.map((col, i) => (
                 <div
                   key={col.label}
-                  className={`${i === 1 ? "tone-navy" : "tone-white"} rounded-[24px] border-[1.5px] border-s-line-2 p-7`}
+                  className={`${i === 1 ? "tone-navy" : "tone-white"} wing-corners border-[1.5px] border-s-line-2 p-7`}
                 >
                   <Eyebrow>{col.label}</Eyebrow>
-                  <ul data-dot="steps" className="mt-6 grid gap-3.5">
+                  <ul className="mt-6 grid gap-3.5">
                     {col.points.map((p) => (
                       <CheckItem key={p}>{p}</CheckItem>
                     ))}
@@ -166,7 +164,7 @@ export function AuditLanding() {
 
           <Reveal className="mt-20 max-w-[900px]">
             <h2 className="s-display text-[clamp(1.7rem,3vw,2.5rem)]">The audit promise</h2>
-            <ul data-dot="steps" className="mt-7 grid gap-x-10 border-t-[1.5px] border-s-rule sm:grid-cols-2">
+            <ul className="mt-7 grid gap-x-10 border-t-[1.5px] border-s-rule sm:grid-cols-2">
               {auditPromises.map((promise) => (
                 <CheckItem key={promise} className="border-b-[1.5px] border-s-line-2 py-4">
                   {promise}

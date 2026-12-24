@@ -4,9 +4,10 @@ The site of **Flutterly Ltd**, the one-person studio of **Anoop Jose**
 (Reading, UK) for **websites, apps, IT support, social media and SEO**,
 with a specialism in accessible healthcare websites.
 
-The marketing pages share the original butterfly logo, engraved illustrations, navy
-type and pale blue skies. See [Design context](./DESIGN.md) for the
-scope of the shared styles. Case-study pages (`/projects/*`)
+A group of butterflies is called a kaleidoscope, and the logo is a
+butterfly, so the marketing pages are built around one flock of
+thousands that sorts itself into whatever each page is about. See
+[Kaleido](./docs/KALEIDO.md) for the design and its 3D engine. Case-study pages (`/projects/*`)
 keep the light ["Porcelain" system](./docs/DESIGN-SYSTEM.md) for their
 content inside the Flutterly bar and footer (`ProductShell`), and five
 fictional sample sites under `/demo/*` each carry their own
@@ -18,10 +19,11 @@ sector-specific scope.
 - **Tailwind CSS v4** (token-driven `@theme`)
 - **Framer Motion** (single `LazyMotion` provider, `m` components,
   reduced-motion aware)
+- **three.js** for the scenes, loaded only when one comes near the window
 - **Vitest** + Testing Library for tests, **Playwright** for the
   browser workflow and axe-core accessibility audit
-- **Self-hosted fonts**: Bricolage Grotesque (variable weight),
-  Instrument Serif and Cutive Mono, all SIL OFL, as woff2 in
+- **Self-hosted fonts**: Anybody (variable weight and width) and
+  Hanken Grotesk, both SIL OFL, as woff2 in
   `src/fonts/`, for the marketing pages and the printed audit report;
   case-study and demo pages stay on system stacks
 
@@ -50,7 +52,7 @@ npm run dev      # http://localhost:3000
 ## Project structure & design system
 
 See [`docs/index.md`](./docs/index.md) for the architecture overview,
-[`docs/ROOMS.md`](./docs/ROOMS.md) for the marketing language,
+[`docs/KALEIDO.md`](./docs/KALEIDO.md) for the marketing language,
 [`docs/DESIGN-SYSTEM.md`](./docs/DESIGN-SYSTEM.md) for the Porcelain
 tokens used by the case-study pages, and [`DESIGN.md`](./DESIGN.md) for
 the demo-site scopes.
@@ -67,8 +69,10 @@ the demo-site scopes.
   `GET /api/audit?url=…`, rate-limited, SSRF-guarded, nothing stored.
 - **Homepage** visitors can jump straight to contact or work, filter
   projects by type, check a website, and meet the founder. All projects
-  are present on first render. The opening illustration sits below the
-  copy on narrow screens.
+  are present on first render. Five interactive 3D scenes illustrate it:
+  the flock, the project gallery, the pulled-apart page, the
+  metamorphosis and the build-a-butterfly brief, plus a flock on each
+  inner page. Every one is decoration over ordinary page content.
 - **Navigation** keeps contact visible as the visitor scrolls. The site
   menu supports Escape and keyboard focus management.
 - **Showcase tabs**: an accessible tablist of the five sample sites,

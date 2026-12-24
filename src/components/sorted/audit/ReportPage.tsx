@@ -7,7 +7,7 @@ import { CtaBand } from "../layout/CtaBand";
 import { PageHero } from "../layout/PageHero";
 import { Shell } from "../layout/Shell";
 import { AuditBar } from "../ui/primitives";
-import { XRay } from "../ui/XRay";
+import { XRayStage } from "@/components/kaleido/XRayStage";
 import { PrintReport } from "./print/PrintReport";
 import { CategoryList } from "./report/CategoryList";
 import { ErrorState } from "./report/ErrorState";
@@ -115,7 +115,7 @@ export function ReportPage() {
         <PageHero
           eyebrow="Instant website audit"
           tone="tone-sky"
-          art={<XRay />}
+          art={<XRayStage className="h-[min(56svh,520px)]" />}
           title={
             <>
               Check any website in <em>seconds</em>.

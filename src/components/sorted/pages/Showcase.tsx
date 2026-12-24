@@ -111,13 +111,13 @@ export function Showcase() {
             <p className="s-label text-[13px] text-s-accent">{sample.sector}</p>
             <h3 className="s-display mt-3 text-[clamp(2rem,3.4vw,2.7rem)]">{sample.name}</h3>
             <p className="mt-5 text-[19px] leading-[1.5] text-s-ink">{sample.strap}</p>
-            <ul data-dot="steps" className="mt-7 space-y-3.5">
+            <ul className="mt-7 space-y-3.5">
               {sample.points.map((p) => (
                 <CheckItem key={p}>{p}</CheckItem>
               ))}
             </ul>
             <div className="mt-9 flex flex-wrap gap-4">
-              <ButtonLink href={sample.href} arrow="up" dot>
+              <ButtonLink href={sample.href} arrow="up">
                 Open the sample site
               </ButtonLink>
               {sample.sectorHref ? (
@@ -139,7 +139,7 @@ export function Showcase() {
             transition={{ duration: 0.75, ease: EASE }}
             className="relative min-w-0"
           >
-            <Link href={sample.href} tabIndex={-1} aria-hidden="true" className="block rounded-[24px]">
+            <Link href={sample.href} tabIndex={-1} aria-hidden="true" className="block wing-corners">
               <SampleScene image={sample.image} mobileImage={sample.mobileImage} url={`${site.domain}${sample.href}`} />
             </Link>
           </m.div>
@@ -147,7 +147,7 @@ export function Showcase() {
 
         {/* Picker: every sample at a glance; the chosen one is marked. */}
         <Reveal className="mt-16">
-          <ul data-dot="steps" className="grid grid-cols-2 gap-4 sm:grid-cols-3 wide:grid-cols-5">
+          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 wide:grid-cols-5">
             {samples.map((s, i) => {
               const selected = i === active;
               return (
@@ -156,10 +156,9 @@ export function Showcase() {
                     type="button"
                     aria-pressed={selected}
                     aria-label={`Show ${s.name}`}
-                    data-dot-step
                     onClick={() => setActive(i)}
                     className={cn(
-                      "group flex w-full flex-col gap-2.5 rounded-[24px] border-2 p-2 pb-3 text-left transition-[border-color,transform,box-shadow] duration-300",
+                      "group flex w-full flex-col gap-2.5 wing-corners border-2 p-2 pb-3 text-left transition-[border-color,transform,box-shadow] duration-300",
                       selected
                         ? "-translate-y-1 border-s-flame"
                         : "border-s-line-2 hover:-translate-y-1 hover:border-s-ink"

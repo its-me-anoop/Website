@@ -6,8 +6,7 @@ redistribution with the site.
 
 | File | Family | Copyright |
 |---|---|---|
-| `bricolage-grotesque-latin-var.woff2` | Bricolage Grotesque (variable weight) | The Bricolage Grotesque Project Authors |
-| `instrument-serif-latin-400.woff2`, `instrument-serif-latin-400-italic.woff2` | Instrument Serif | The Instrument Serif Project Authors |
-| `cutive-mono-latin-400.woff2` | Cutive Mono | Vernon Adams |
+| `anybody-latin-var.woff2` | Anybody (variable weight and width) | The Anybody Project Authors |
+| `hanken-grotesk-latin-var.woff2` | Hanken Grotesk (variable weight) | The Hanken Grotesk Project Authors |
 | `syne-latin-var.woff2` | Syne (care-home demo) | The Syne Project Authors |
 | `space-grotesk-latin-var.woff2` | Space Grotesk (physio demo) | The Space Grotesk Project Authors |

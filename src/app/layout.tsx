@@ -5,42 +5,27 @@ import { site } from "@/lib/site";
 import { serviceHref, services } from "@/lib/marketing/services";
 
 /* Case-study pages render on the native SF-style system stack (see
-   globals.css). The Rooms marketing pages and the printed audit report
-   set three faces, all SIL OFL: Bricolage Grotesque (variable weight)
-   for headlines, labels and reading; Instrument Serif for the one
-   emphasised word in a headline; Cutive Mono for the typewritten
-   captions. Syne and Space Grotesk stay available to the demo sites.
-   Everything is self-hosted woff2 so builds never depend on a font
-   CDN. */
+   globals.css). The marketing pages and the printed audit report set two
+   faces, both SIL OFL and self-hosted: Anybody for display, whose width
+   axis opens and closes like a wing, and Hanken Grotesk for reading. */
 
-const bricolage = localFont({
-  src: "../fonts/bricolage-grotesque-latin-var.woff2",
-  weight: "200 800",
-  variable: "--font-brico-v",
+const wing = localFont({
+  src: "../fonts/anybody-latin-var.woff2",
+  weight: "100 900",
+  declarations: [{ prop: "font-stretch", value: "50% 150%" }],
+  variable: "--font-wing-v",
   display: "swap",
-  fallback: ["Helvetica Neue", "Arial", "sans-serif"],
+  fallback: ["Arial Black", "Arial", "sans-serif"],
   adjustFontFallback: "Arial",
 });
 
-/* The serif sets one word of the first headline, so it is preloaded;
-   the typewriter face only sets small captions and loads on demand. */
-const instrument = localFont({
-  src: [
-    { path: "../fonts/instrument-serif-latin-400.woff2", weight: "400", style: "normal" },
-    { path: "../fonts/instrument-serif-latin-400-italic.woff2", weight: "400", style: "italic" },
-  ],
-  variable: "--font-serif-v",
+const text = localFont({
+  src: "../fonts/hanken-grotesk-latin-var.woff2",
+  weight: "300 800",
+  variable: "--font-text-v",
   display: "swap",
-  fallback: ["Georgia", "serif"],
-});
-
-const cutive = localFont({
-  src: "../fonts/cutive-mono-latin-400.woff2",
-  weight: "400",
-  variable: "--font-mono-v",
-  display: "swap",
-  preload: false,
-  fallback: ["ui-monospace", "Menlo", "monospace"],
+  fallback: ["Helvetica Neue", "Arial", "sans-serif"],
+  adjustFontFallback: "Arial",
 });
 
 /* Syne and Space Grotesk are only used by the care-home and physio demo
@@ -119,7 +104,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f4efe8",
+  themeColor: "#fff8d9",
   colorScheme: "light",
   width: "device-width",
   initialScale: 1,
@@ -266,13 +251,13 @@ export default function RootLayout({
          that off for route changes, so a new page opens at its top. */
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${bricolage.variable} ${instrument.variable} ${cutive.variable} ${syne.variable} ${grotesk.variable}`}
+      className={`${wing.variable} ${text.variable} ${syne.variable} ${grotesk.variable}`}
     >
       <head>
         <JsonLd />
-        {/* Sections rise into view, and the hero plays, with JavaScript; without it they are simply there, finished. */}
+        {/* Sections rise into view with JavaScript; without it they are simply there, and every project is open. */}
         <noscript>
-          <style>{".s-reveal{opacity:1!important;transform:none!important}.hero-scene{--q:99!important;height:auto!important}.hero-scene .hero-pin{position:static!important;height:auto!important}"}</style>
+          <style>{".s-reveal{opacity:1!important;transform:none!important}.work-more{grid-template-rows:1fr!important;visibility:visible!important}"}</style>
         </noscript>
       </head>
       <body className="antialiased bg-canvas text-ink font-sans min-h-screen">

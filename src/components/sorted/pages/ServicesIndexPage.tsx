@@ -21,6 +21,7 @@ export function ServicesIndexPage() {
     <Shell>
       <PageHero
         eyebrow="Services"
+        flock="browser"
         title={
           <>
             Build it. Run it. <em>Grow it.</em>
@@ -33,7 +34,7 @@ export function ServicesIndexPage() {
           </p>
         }
       >
-        <ButtonLink href={site.contact.href} size="lg" arrow="right" dot="soft">
+        <ButtonLink href={site.contact.href} size="lg" arrow="right">
           {site.contact.label}
         </ButtonLink>
       </PageHero>
@@ -47,7 +48,7 @@ export function ServicesIndexPage() {
           >
             <Container className="grid gap-10 wide:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] wide:gap-16">
               <div className="flex flex-col gap-4">
-                <span aria-hidden data-dot="top" data-dot-x="8px" className="s-label s-num w-fit text-[13px] text-s-accent">
+                <span aria-hidden className="s-label s-num w-fit text-[13px] text-s-accent">
                   {String(i + 1).padStart(2, "0")} / 03
                 </span>
                 <h2 id={`pillar-${pillar.name}`} className="s-display text-[clamp(2.6rem,5vw,4.4rem)]">
@@ -60,12 +61,12 @@ export function ServicesIndexPage() {
                   <Reveal as="li" key={service.slug} turn={1} delay={n * 0.1}>
                     <Link
                       href={serviceHref(service.slug)}
-                      className={`${serviceTone[service.slug]} group grid items-center gap-x-10 gap-y-3 rounded-[24px] px-6 py-7 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 sm:px-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_auto]`}
+                      className={`${serviceTone[service.slug]} group grid items-center gap-x-10 gap-y-3 wing-corners px-6 py-7 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 sm:px-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_auto]`}
                     >
                       <span className="s-display text-[clamp(2rem,3.4vw,3rem)]">{service.name}</span>
                       <span className="text-[17px] font-medium leading-[1.5] text-s-ink-soft">{service.summary}</span>
-                      <span aria-hidden data-dot="into" className="flex h-12 w-12 items-center justify-center rounded-full border-[1.5px] border-s-ink">
-                        <ArrowRight className="dot-turn transition-transform duration-300 group-hover:-rotate-45" size={24} strokeWidth={2.4} />
+                      <span aria-hidden className="flex h-12 w-12 items-center justify-center rounded-full border-[1.5px] border-s-ink">
+                        <ArrowRight className="transition-transform duration-300 group-hover:-rotate-45" size={24} strokeWidth={2.4} />
                       </span>
                     </Link>
                   </Reveal>

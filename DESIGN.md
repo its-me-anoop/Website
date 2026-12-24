@@ -4,21 +4,17 @@ Six scoped design systems coexist. Never leak tokens across scopes.
 
 ## 1. Flutterly marketing pages
 
-Use `src/app/flight.css` for the marketing design, scoped to `.s-root`
-and the shared `.s-chrome` on case studies. The base components and tone
-variables live in `globals.css`. The earlier Rooms design is documented
-in `docs/ROOMS.md` for historical reference.
+See [docs/KALEIDO.md](docs/KALEIDO.md). Tokens, tones and components are
+in `src/app/kaleido.css`, scoped to `.s-root` and the shared `.s-chrome`
+on case studies; the 3D engine and scenes are in
+`src/components/kaleido`.
 
-Pair midnight navy (#10263c) with sky blue (#dcecf5) and ivory (#faf9f4).
-Use vermilion (#fa501c) for decorative accents. Use Bricolage Grotesque
-for headlines and body copy, Instrument Serif italic for emphasis, and
-small tracked capitals for section labels.
-
-The engraved swallow, computer and parcels are decorative WebP files in
-`public/`. Keep the homepage headline and actions clear of the swallow,
-including at intermediate widths. The header sits over the sky at the
-top of the homepage and becomes opaque on scroll. Keep primary actions
-keyboard accessible and preserve reduced motion support.
+Ink (#17104d) on flat butterfly colours: sky, brimstone, orange-tip,
+hairstreak green, hawkmoth pink and emperor lilac. Anybody for headlines,
+stretched rather than slanted for emphasis; Hanken Grotesk for reading.
+Corners are cut like the logo's blades: two round, two pointed. Scenes
+are decoration only, keep clear of the words, and stand still under
+reduced motion.
 
 ## 2. Porcelain (case studies `/projects/*`)
 

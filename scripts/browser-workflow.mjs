@@ -4,8 +4,9 @@
  * Drives headless Chromium over every route at mobile and desktop viewports and
  * reports console errors, failed requests, broken images, overflow, missing
  * anchor targets, heading problems, reduced-motion issues and 404 behaviour.
- * It also exercises the homepage (the illustration and project filters, the
- * services index, work, the studio portrait, the index menu and the audit bar), the
+ * It also exercises the homepage (the 3D scenes, the services, the project
+ * filters, the metamorphosis slider, the brief, the studio portrait, the site
+ * menu and the audit bar), the
  * sample-site tabs on
  * the websites service page, and checks that key mobile content stays
  * inside the viewport.
@@ -127,7 +128,7 @@ async function auditPage(context, route, label = route) {
         /* Safari paints the page background into areas it reserves at
            the sides (landscape, and the iPhone Duo's side toolbar and
            corner camera) and tints its chrome with theme-color, so both
-           must match the paper of a Rooms page. */
+           must match the paper of a marketing page. */
         sorted: Boolean(document.querySelector(".s-root")),
         pageBackground: getComputedStyle(document.documentElement).backgroundColor,
         themeColor: document.querySelector('meta[name="theme-color"]')?.getAttribute("content") ?? null,
@@ -146,9 +147,9 @@ async function auditPage(context, route, label = route) {
     if (data.broken.length) note(label, `broken images: ${data.broken.join(", ")}`);
     if (data.overflow > 1) note(label, `horizontal overflow ${data.overflow}px`);
     if (data.sorted) {
-      if (data.pageBackground !== "rgb(244, 239, 232)")
+      if (data.pageBackground !== "rgb(255, 248, 217)")
         note(label, `page background is ${data.pageBackground}, expected paper; Safari shows it in side safe areas`);
-      if (data.themeColor !== "#f4efe8") note(label, `theme-color is ${data.themeColor}, expected #f4efe8`);
+      if (data.themeColor !== "#fff8d9") note(label, `theme-color is ${data.themeColor}, expected #fff8d9`);
     }
     if (data.wideFrames.length)
       note(label, `frames wider than the viewport: ${data.wideFrames.join(", ")}`);
@@ -188,17 +189,19 @@ const DUO = {
 
 const browser = await chromium.launch();
 
-for (const [label, options] of [
-  ["mobile", { ...devices["iPhone 13"] }],
-  ["desktop", { viewport: { width: 1440, height: 900 } }],
-  ["duo-folded", DUO.folded],
-  ["duo-open", DUO.open],
-  ["duo-open-landscape", DUO.openLandscape],
-]) {
-  const context = await browser.newContext(options);
-  for (const route of ROUTES) await auditPage(context, route, `${label} ${route}`);
-  await context.close();
-}
+await Promise.all(
+  [
+    ["mobile", { ...devices["iPhone 13"] }],
+    ["desktop", { viewport: { width: 1440, height: 900 } }],
+    ["duo-folded", DUO.folded],
+    ["duo-open", DUO.open],
+    ["duo-open-landscape", DUO.openLandscape],
+  ].map(async ([label, options]) => {
+    const context = await browser.newContext(options);
+    for (const route of ROUTES) await auditPage(context, route, `${label} ${route}`);
+    await context.close();
+  })
+);
 
 const mobile = await browser.newContext({ ...devices["iPhone 13"] });
 {
@@ -230,9 +233,9 @@ const mobile = await browser.newContext({ ...devices["iPhone 13"] });
   if (clippedElements.length)
     note("home", `mobile elements outside viewport: ${clippedElements.join(" | ")}`);
 
-  /* Five dividers in the card index, each opening its own page. */
+  /* Five chapters over the flock, each opening its own page. */
   const rows = await page.locator('#services a[href^="/services/"]').count();
-  if (rows !== 5) note("home", `expected 5 service dividers, found ${rows}`);
+  if (rows !== 5) note("home", `expected 5 service chapters, found ${rows}`);
 
   /* Client logos are CSS masks, which fail silently, so fetch each one
      and check it has a visible size. */
@@ -249,25 +252,43 @@ const mobile = await browser.newContext({ ...devices["iPhone 13"] });
   const projects = await page.locator("[data-project-card]").count();
   if (projects !== 10) note("home", `expected 10 project cards, found ${projects}`);
 
-  if (!(await page.locator("#top img").evaluate(img => img.naturalWidth > 0)))
-    note("home", "the opening illustration did not load");
-  await page.locator("#work").evaluate(el => {
-    window.scrollTo({ top: el.getBoundingClientRect().top + scrollY + 1300, behavior: "instant" });
+  /* The opening flock must really be drawn, not just mounted. */
+  await page.locator(".flight-sky[data-ready] canvas").waitFor({ timeout: 20000 }).catch(() => note("home", "the opening flock did not start"));
+
+  const wide = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await wide.goto(BASE + "/", { waitUntil: "networkidle" });
+  for (const id of ["work", "audit", "process", "contact"]) {
+    await wide.evaluate((id) => document.getElementById(id).scrollIntoView({ block: "start", behavior: "instant" }), id);
+    await wide.locator(`#${id} .stage[data-ready] canvas`).waitFor({ timeout: 20000 }).catch(() => note("home", `the ${id} scene did not start`));
+  }
+  /* Fixed layers must stay in their own section. */
+  const stray = await wide.evaluate(() => {
+    const sky = document.querySelector(".flight-sky").getBoundingClientRect();
+    return sky.bottom - document.querySelector(".flight").getBoundingClientRect().bottom;
   });
+  if (stray > 1) note("home", `the flock runs ${Math.round(stray)}px past its section`);
+
   for (const label of ["Websites", "Apps", "All work"]) {
-    await page.getByRole("button", { name: label, exact: true }).click();
-    await page.waitForTimeout(550);
-    const top = await page.locator(".work-grid").evaluate(el => el.getBoundingClientRect().top);
-    const bottom = await page.locator(".work-filters").evaluate(el => el.getBoundingClientRect().bottom);
-    if (top < bottom || top > bottom + 100) note("home", "filtered work is outside the reading area");
-    const count = await page.locator("[data-project-card]").count();
+    await wide.locator("#work").getByRole("button", { name: label, exact: true }).click();
+    const count = await wide.locator("[data-project-card]").count();
     if (label === "All work" ? count !== projects : count === 0 || count >= projects)
       note("home", `unexpected count for ${label}: ${count}`);
+    if ((await wide.locator("[data-project-card][data-active]").count()) !== 1)
+      note("home", `${label} leaves no project open`);
   }
 
-  /* The founder's portrait sits on a badge that tilts: it must still be
-     painted, unclipped, once scrolled to. */
-  /* The badge sways, so it never counts as "stable": scroll by hand. */
+  const slider = wide.getByRole("slider");
+  await slider.focus();
+  await wide.keyboard.press("ArrowRight");
+  if (!/^Plan/.test((await slider.getAttribute("aria-valuetext")) ?? "")) note("home", "the metamorphosis slider did not move to Plan");
+
+  await wide.locator("#contact").getByRole("checkbox", { name: "Apps" }).check();
+  await wide.getByLabel("Your name").fill("Test");
+  const brief = decodeURIComponent((await wide.getByRole("link", { name: "Write the email" }).getAttribute("href")) ?? "");
+  if (!/^mailto:/.test(brief) || !/Apps/i.test(brief) || !/Test/.test(brief)) note("home", "the brief did not reach the email link");
+  await wide.close();
+
+  /* The founder's portrait must be painted at size once scrolled to. */
   await page.evaluate(() => document.querySelector("#studio figure").scrollIntoView({ block: "center" }));
   await page
     .waitForFunction(() => document.querySelector("#studio figure img[alt]:not([alt=''])")?.naturalWidth > 0, null, { timeout: 15000 })

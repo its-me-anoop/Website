@@ -18,7 +18,7 @@ export function PackagesPage() {
   return (
     <Shell>
       <PageHero
-        illustration="/parcels.webp"
+        flock="tag"
         eyebrow="Website packages & pricing"
         tone="tone-sun"
         title={
@@ -36,7 +36,7 @@ export function PackagesPage() {
 
       <section className="tone-chalk py-16 sm:py-24">
         <Container>
-          <ul data-dot="steps" className="grid items-stretch gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid items-stretch gap-6 md:grid-cols-2 xl:grid-cols-3">
             {packages.map((pkg, i) => (
               <PackageCard key={pkg.name} pkg={pkg} index={i} headingLevel="h2" />
             ))}

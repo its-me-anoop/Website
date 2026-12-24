@@ -3,8 +3,7 @@
  *
  * For each piece of text in the coloured heroes and the closing band it
  * hides the glyphs, samples the pixels actually painted behind them
- * (the wall, a porthole, the floor, a card, a scene that strays behind
- * the copy) and checks WCAG AA (4.5:1, or 3:1 for large
+ * (the ground, a card, a wing that strays behind the copy) and checks WCAG AA (4.5:1, or 3:1 for large
  * text).
  *
  *   1. npm run build && PORT=3100 npm start
@@ -17,6 +16,9 @@ const BASE = process.env.BASE_URL || "http://localhost:3100";
 /** The bands with text on a colour. */
 const TARGETS = [
   { route: "/", selector: "#top" },
+  { route: "/", selector: "#services" },
+  { route: "/", selector: "#audit" },
+  { route: "/", selector: "#process" },
   { route: "/", selector: "#contact" },
   { route: "/services/apps", selector: "#top" },
   { route: "/services/seo", selector: "#top" },
@@ -52,7 +54,7 @@ const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 const failures = [];
 const browser = await chromium.launch();
 
-for (const [label, options] of VIEWPORTS) {
+await Promise.all(VIEWPORTS.map(async ([label, options]) => {
   const context = await browser.newContext({ ...options, reducedMotion: "reduce" });
   const page = await context.newPage();
 
@@ -109,11 +111,15 @@ for (const [label, options] of VIEWPORTS) {
     await page.addStyleTag({
       content: `${selector} * { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; caret-color: transparent !important; }`,
     });
-    await page.waitForTimeout(150);
+    /* Drawing scenes can delay a paint: wait for two real frames, not just for time. */
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    await page.waitForTimeout(250);
     const shot = await page.screenshot();
 
     /* Decode in the page (no image library needed): for each text run,
-       the brightest 2% of the background pixels behind its glyphs. */
+       the darkest and the brightest of the pixels behind its glyphs,
+       ignoring the outer 2%. Dark text fails on the first, light on
+       the second, so both are checked. */
     const backgrounds = await page.evaluate(
       async ({ png, rects }) => {
         const img = new Image();
@@ -140,7 +146,7 @@ for (const [label, options] of VIEWPORTS) {
           for (let i = 0; i < data.length; i += 8)
             lums.push(0.2126 * lin(data[i]) + 0.7152 * lin(data[i + 1]) + 0.0722 * lin(data[i + 2]));
           lums.sort((a, b) => a - b);
-          return lums[Math.floor(lums.length * 0.98)];
+          return [lums[Math.floor(lums.length * 0.02)], lums[Math.floor(lums.length * 0.98)]];
         });
       },
       { png: shot.toString("base64"), rects: texts.map((t) => t.rect) }
@@ -150,14 +156,14 @@ for (const [label, options] of VIEWPORTS) {
       const bg = backgrounds[i];
       if (bg == null) return;
       const fg = t.color.match(/[\d.]+/g).slice(0, 3).map(Number);
-      const got = ratio(luminance(fg), bg);
+      const got = Math.min(...bg.map((b) => ratio(luminance(fg), b)));
       const need = t.large ? 3 : 4.5;
       if (got < need)
         failures.push(`[${label} ${route} ${selector}] "${t.text}" ${got.toFixed(2)}:1 (needs ${need}:1)`);
     });
   }
   await context.close();
-}
+}));
 
 await browser.close();
 
