@@ -49,7 +49,7 @@ export function BrowserFrame({
   return (
     <figure
       {...(alt ? { role: "img", "aria-label": alt } : { "aria-hidden": true })}
-      className={cn("m-0 w-full min-w-0 overflow-hidden rounded-[24px] border-[1.5px] border-s-navy bg-white", className)}
+      className={cn("m-0 w-full min-w-0 overflow-hidden wing-corners border-[1.5px] border-s-navy bg-white", className)}
     >
       <div data-browser-bar aria-hidden="true" className="flex h-8 min-w-0 items-center gap-1.5 overflow-hidden border-b-[1.5px] border-s-navy bg-s-chalk px-3">
         <span className="h-2.5 w-2.5 rounded-full bg-s-flame" />

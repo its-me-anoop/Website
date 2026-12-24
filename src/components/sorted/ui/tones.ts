@@ -6,18 +6,18 @@ import type { ServiceSlug } from "@/lib/marketing/services";
  * its mark in the menu. Tone classes are defined in globals.css.
  */
 export const serviceTone: Record<ServiceSlug, string> = {
-  websites: "tone-cobalt",
+  websites: "tone-sun",
   apps: "tone-flame",
   "it-support": "tone-jade",
   "social-media": "tone-pink",
-  seo: "tone-sun",
+  seo: "tone-ochre",
 };
 
 /** The same colours as raw values, for 3D scenes that paint their own faces. */
 export const serviceColour: Record<ServiceSlug, string> = {
-  websites: "var(--s-cobalt)",
+  websites: "var(--s-sun)",
   apps: "var(--s-flame)",
   "it-support": "var(--s-jade)",
   "social-media": "var(--s-pink)",
-  seo: "var(--s-sun)",
+  seo: "var(--s-ochre)",
 };

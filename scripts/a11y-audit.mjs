@@ -86,20 +86,24 @@ const RUN_OPTIONS = {
 const problems = [];
 const browser = await chromium.launch();
 
-for (const [label, options] of [
+await Promise.all([
   ["mobile", { ...devices["iPhone 13"] }],
   ["desktop", { viewport: { width: 1440, height: 900 } }],
-]) {
+].map(async ([label, options]) => {
   const context = await browser.newContext(options);
   for (const route of ROUTES) {
     const page = await context.newPage();
     try {
       await page.goto(BASE + route, { waitUntil: "networkidle", timeout: 30000 });
       await page.addScriptTag({ content: axeSource });
-      const results = await page.evaluate(
-        (runOptions) => window.axe.run(document, runOptions),
-        RUN_OPTIONS
-      );
+      const check = () => page.evaluate((runOptions) => window.axe.run(document, runOptions), RUN_OPTIONS);
+      let results = await check();
+      /* Text caught part-way through fading in reads as low contrast.
+         Look again once the page has settled, and report what is left. */
+      if (results.violations.length) {
+        await page.waitForTimeout(3000);
+        results = await check();
+      }
       for (const violation of results.violations) {
         const targets = violation.nodes
           .slice(0, 3)
@@ -116,7 +120,7 @@ for (const [label, options] of [
     await page.close();
   }
   await context.close();
-}
+}));
 
 await browser.close();
 

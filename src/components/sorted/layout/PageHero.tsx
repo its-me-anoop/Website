@@ -2,33 +2,38 @@
 
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { Floor, type FloorColour } from "../ui/Room";
-import Image from "next/image";
+import type { FormationName } from "@/components/kaleido/engine/formations";
+import { Flock } from "@/components/kaleido/Flock";
+import type { PaletteName } from "@/components/kaleido/palettes";
 import { Container, Display, Eyebrow } from "../ui/primitives";
 
-/** The floor each wall stands on. */
-const floorFor: Record<string, FloorColour> = {
-  "tone-chalk": "pink",
-  "tone-white": "pink",
-  "tone-sky": "tomato",
-  "tone-cobalt": "paper",
-  "tone-navy": "pink",
-  "tone-flame": "cobalt",
-  "tone-sun": "bottle",
-  "tone-jade": "tomato",
-  "tone-pink": "bottle",
-  "tone-ochre": "paper",
+/** The butterflies that show against each ground. */
+const paletteFor: Record<string, PaletteName> = {
+  "tone-sun": "brimstone",
+  "tone-sky": "holly",
+  "tone-cobalt": "holly",
+  "tone-flame": "orangeTip",
+  "tone-jade": "hairstreak",
+  "tone-pink": "hawkmoth",
+  "tone-ochre": "emperor",
+  "tone-white": "white",
+  "tone-chalk": "white",
+  "tone-navy": "night",
 };
 
+/**
+ * The opening of an inner page: the words on the left, and on the right
+ * either `art` or the flock holding a shape that says what the page is about.
+ */
 export function PageHero({
   eyebrow,
   title,
   copy,
   children,
   size = "xl",
-  tone = "tone-chalk",
+  tone = "tone-sun",
+  flock = "butterfly",
   art,
-  illustration = "/studio.webp",
   after,
 }: {
   eyebrow: string;
@@ -38,48 +43,37 @@ export function PageHero({
   size?: "hero" | "xl" | "lg";
   /** A `tone-*` class. */
   tone?: string;
-  /** Replaces the studio illustration; `null` leaves the words the full width. */
+  /** The shape the butterflies take; ignored when there is `art`. */
+  flock?: FormationName;
   art?: ReactNode;
-  illustration?: string;
   /** Full-width content under the opening block (e.g. a screenshot). */
   after?: ReactNode;
 }) {
-  const hasArt = art !== null;
   return (
-    <section id="top" className={cn(tone, "relative isolate overflow-hidden")}>
-      <Container
-        className={cn(
-          "grid items-end gap-x-10 gap-y-6 pb-14 pt-28 sm:pb-20 sm:pt-40",
-          hasArt && "wide:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]"
-        )}
-      >
-        <div className="min-w-0">
-          <Eyebrow className="s-rise">{eyebrow}</Eyebrow>
-          <Display as="h1" size={size} split delay={60} dotEm className="mt-6 max-w-[17ch]">
-            {title}
-          </Display>
-          {copy ? (
-            <div
-              className="s-rise mt-8 max-w-[640px] text-[18px] leading-[1.55] text-s-ink-soft sm:text-[20px]"
-              style={{ ["--d" as string]: "260ms" }}
-            >
-              {copy}
-            </div>
-          ) : null}
-          {children ? (
-            <div className="s-rise mt-9 flex w-full flex-col items-start" style={{ ["--d" as string]: "340ms" }}>
-              {children}
-            </div>
-          ) : null}
-        </div>
-        {hasArt ? (
-          <div className="relative z-10 mx-auto w-full max-w-[300px] wide:self-center wide:max-w-[440px]">
-            {art ?? <Image src={illustration} alt="" width={900} height={900} className="studio-print" unoptimized />}
+    <section id="top" className={cn(tone, "page-hero")}>
+      {art ? null : <Flock formation={flock} palette={paletteFor[tone] ?? "brimstone"} />}
+      <Container>
+        <div className="page-hero-grid" data-art>
+          <div className="min-w-0">
+            <Eyebrow className="s-rise">{eyebrow}</Eyebrow>
+            <Display as="h1" size={size} split delay={60} className="mt-5 max-w-[14ch]">
+              {title}
+            </Display>
+            {copy ? (
+              <div className="s-rise mt-7 max-w-[580px] text-[18px] leading-[1.5] text-s-ink-soft sm:text-[20px]" style={{ ["--d" as string]: "260ms" }}>
+                {copy}
+              </div>
+            ) : null}
+            {children ? (
+              <div className="s-rise mt-9 flex w-full flex-col items-start" style={{ ["--d" as string]: "340ms" }}>
+                {children}
+              </div>
+            ) : null}
           </div>
-        ) : null}
+          {art ? <div className="mx-auto w-full max-w-[560px]">{art}</div> : null}
+        </div>
       </Container>
       {after}
-      <Floor colour={floorFor[tone] ?? "pink"} />
     </section>
   );
 }

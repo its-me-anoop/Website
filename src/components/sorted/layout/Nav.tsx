@@ -4,37 +4,20 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Mark } from "./Mark";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, ArrowUpRight, X } from "lucide-react";
+import { X } from "lucide-react";
 import { navLinks } from "@/lib/marketing/content";
 import { serviceHref, services } from "@/lib/marketing/services";
 
 import { serviceTone } from "../ui/tones";
 import { site } from "@/lib/site";
 
-/** One wall colour and a lean per card of the index, in route order. */
-const cards = [
-  { tone: "tone-cobalt", tilt: -1.6 },
-  { tone: "tone-pink", tilt: 1.2 },
-  { tone: "tone-sky", tilt: -0.8 },
-  { tone: "tone-jade", tilt: 1.8 },
-  { tone: "tone-sun", tilt: -1.3 },
-  { tone: "tone-flame", tilt: 0.9 },
-] as const;
-
 export function Nav() {
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 24);
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
-  }, []);
   const pathname = usePathname();
   const [chapter, setChapter] = useState("");
   useEffect(() => {
     if (pathname !== "/" || !window.IntersectionObserver) return;
-    const sections = document.querySelectorAll<HTMLElement>("#main > section[id]");
+    const sections = document.querySelectorAll<HTMLElement>("#main section[id]");
     // A narrow reading band below the header works for tall sections too.
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
@@ -102,41 +85,31 @@ export function Nav() {
   const close = () => setOpen(false);
 
   return (
-    <header data-solid={scrolled || open || pathname !== "/"} className="mast pointer-events-none fixed inset-x-0 top-0 z-[120]">
-      <div className="relative z-10 mx-auto flex w-full max-w-[1440px] items-center justify-between gap-2 px-3 pt-3 sm:px-6 sm:pt-5">
-        <Link
-          href="/"
-          aria-label="Flutterly home"
-          className="pointer-events-auto flex h-12 shrink-0 items-center gap-2 rounded-full border-[1.5px] border-s-navy bg-s-chalk pl-2 pr-4 text-s-navy sm:h-[52px] sm:pr-5"
-        >
-          <Mark priority />
-          <span className="s-display text-[20px] sm:text-[22px]">Flutterly</span>
-
+    <header className="mast pointer-events-none fixed inset-x-0 top-0 z-[120]">
+      <div className="mast-row relative z-10">
+        <Link href="/" aria-label="Flutterly home" className="mast-pill gap-1.5 pl-2.5 pr-4">
+          <Mark priority size={34} />
+          <span className="s-display text-[21px] sm:text-[23px]">Flutterly</span>
         </Link>
 
-        <nav
-          aria-label="Primary"
-          className="pointer-events-auto hidden h-[52px] items-center rounded-full border-[1.5px] border-s-navy bg-s-chalk px-1.5 lg:flex"
-        >
-          {navLinks.filter(link => link.href !== site.contact.href).map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              aria-current={current(link.href)}
-              className="group flex h-10 items-center gap-1.5 rounded-full px-3.5 text-[15px] font-semibold text-[#3a3836] transition-colors hover:bg-s-chalk-2 hover:text-s-navy aria-[current=page]:text-s-navy xl:px-4"
-            >
+        <nav aria-label="Primary" className="mast-pill mast-links pointer-events-auto hidden lg:flex">
+          {navLinks.filter((link) => link.href !== site.contact.href).map((link) => (
+            <Link key={link.href} href={link.href} aria-current={current(link.href)}>
               {link.label}
-
             </Link>
           ))}
         </nav>
 
-        <div className="pointer-events-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <Link href="/free-audit" aria-current={pathname === "/" && chapter === "audit" ? "location" : current("/free-audit")} className="s-key s-key-plain hidden h-12 border-[1.5px] border-s-navy px-5 text-[15px] sm:h-[52px] md:inline-flex lg:hidden xl:inline-flex">
+        <div className="pointer-events-auto flex shrink-0 items-center gap-2">
+          <Link
+            href="/free-audit"
+            aria-current={pathname === "/" && chapter === "audit" ? "location" : current("/free-audit")}
+            className="s-key s-key-plain hidden h-[50px] px-5 text-[15.5px] md:inline-flex lg:hidden xl:inline-flex"
+          >
             Free audit
           </Link>
-          <Link href={site.contact.href} aria-current={current(site.contact.href)} className="s-key h-12 border-[1.5px] border-s-navy px-4 text-[15px] [--key-edge:#ff6a3d] [--key-face:var(--s-flame)] [--key-ink:var(--s-navy)] sm:h-[52px] sm:px-5">
-            {site.contact.label} <ArrowUpRight size={17} aria-hidden />
+          <Link href={site.contact.href} aria-current={current(site.contact.href)} className="s-key s-key-navy h-[50px] border-2 border-s-white px-4 text-[15.5px] sm:px-5">
+            {site.contact.label}
           </Link>
           <button
             ref={toggleRef}
@@ -149,17 +122,14 @@ export function Nav() {
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="site-menu"
-            className="s-key s-key-pink h-12 gap-2.5 border-[1.5px] border-s-navy px-4 text-[15px] sm:h-[52px] sm:px-5"
+            className="s-key s-key-plain h-[50px] w-[50px]"
           >
-            <span aria-hidden className="hidden sm:inline">
-              Menu
-            </span>
             {open ? (
-              <X size={18} strokeWidth={2.6} aria-hidden />
+              <X size={20} strokeWidth={2.6} aria-hidden />
             ) : (
-              <span aria-hidden className="flex w-[16px] flex-col gap-[4px]">
-                <span className="h-[2px] w-full rounded-full bg-current" />
-                <span className="h-[2px] w-full rounded-full bg-current" />
+              <span aria-hidden className="flex w-[18px] flex-col gap-[5px]">
+                <span className="h-[2.5px] w-full rounded-full bg-current" />
+                <span className="h-[2.5px] w-full rounded-full bg-current" />
               </span>
             )}
           </button>
@@ -167,75 +137,37 @@ export function Nav() {
       </div>
 
       {open ? (
-        <nav
-          ref={sheetRef}
-          id="site-menu"
-          aria-label="Site menu"
-          className="tone-ochre menu-open pointer-events-auto fixed inset-0 overflow-y-auto overscroll-contain"
-        >
-          <div className="mx-auto flex min-h-full w-full max-w-[1440px] flex-col justify-between gap-10 px-4 pb-8 pt-24 sm:px-8 sm:pb-10 sm:pt-32">
-            <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:gap-5 md:grid-cols-3 xl:grid-cols-6">
-              {navLinks.map((link, i) => {
-                const card = cards[i % cards.length];
-                return (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      onClick={close}
-                      data-index-stop
-                      aria-current={current(link.href)}
-                      className="menu-card group flex h-full flex-col gap-3 rounded-[24px] bg-s-chalk p-2.5 pb-4 text-s-navy sm:p-3 sm:pb-5"
-                      style={{ "--tilt": `${card.tilt}deg`, "--i": i } as CSSProperties}
-                    >
-                      <span className={`${card.tone} relative flex aspect-[5/4] items-end justify-between overflow-hidden rounded-[8px] p-3 sm:aspect-[4/5]`}>
-                        <span aria-hidden className="s-mark text-[clamp(3.4rem,8vw,6.5rem)] leading-[0.74]">
-                          {i + 1}
-                        </span>
-                        <ArrowRight
-                          aria-hidden
-                          size={26}
-                          strokeWidth={2.2}
-                          className="mb-1 transition-transform duration-500 group-hover:-rotate-45"
-                        />
+        <nav ref={sheetRef} id="site-menu" aria-label="Site menu" className="menu-open pointer-events-auto fixed inset-0 overflow-y-auto overscroll-contain text-s-navy">
+          <div className="wrap grid min-h-full content-between gap-10 pb-10 pt-[calc(var(--mast)+24px)]">
+            <ul className="menu-list m-0 list-none border-b-2 border-s-navy p-0">
+              {navLinks.map((link, i) => (
+                <li key={link.href} style={{ "--i": i } as CSSProperties}>
+                  <Link href={link.href} onClick={close} data-index-stop aria-current={current(link.href)} className="s-display">
+                    {link.label}
+                    {isActive(link.href) ? (
+                      <span aria-hidden className="font-sans text-[16px] font-semibold tracking-normal">
+                        you are here
                       </span>
-                      <span className="flex items-center justify-between gap-2 px-1">
-                        <span className="s-display text-[clamp(1.25rem,2.2vw,1.7rem)]">{link.label}</span>
-                        {isActive(link.href) ? (
-                          <span aria-hidden className="s-mono text-[12px] text-[#66625d]">
-                            you are here
-                          </span>
-                        ) : null}
-                      </span>
+                    ) : null}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="flex flex-wrap items-end justify-between gap-8">
+              <ul aria-label="Services" className="m-0 flex list-none flex-wrap gap-2 p-0">
+                {services.map((s) => (
+                  <li key={s.slug}>
+                    <Link href={serviceHref(s.slug)} onClick={close} data-index-stop className={`${serviceTone[s.slug]} s-key h-12 border-2 border-s-navy px-5 text-[16px] [--key-edge:#fff] [--key-face:var(--s-bg)] [--key-ink:var(--s-navy)]`}>
+                      {s.name}
                     </Link>
                   </li>
-                );
-              })}
-            </ul>
-
-            <div className="grid gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-end">
-              <div>
-                <p className="s-eyebrow">Services</p>
-                <ul className="m-0 mt-4 flex list-none flex-wrap gap-2 p-0">
-                  {services.map((s) => (
-                    <li key={s.slug}>
-                      <Link
-                        href={serviceHref(s.slug)}
-                        onClick={close}
-                        data-index-stop
-                        className="s-chip min-h-12 gap-2.5 px-4 text-[17px] font-semibold transition-transform duration-300 hover:-rotate-1 hover:scale-[1.04]"
-                      >
-                        <span aria-hidden className={`${serviceTone[s.slug]} h-3 w-3 shrink-0 rounded-full`} />
-                        {s.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="grid gap-2.5 sm:grid-cols-2">
-                <Link href="/free-audit" onClick={close} data-index-stop className="s-key s-key-plain h-14 text-[16.5px]">
+                ))}
+              </ul>
+              <div className="flex flex-wrap gap-2">
+                <Link href="/free-audit" onClick={close} data-index-stop className="s-key s-key-plain h-12 px-6 text-[16px]">
                   Free website audit
                 </Link>
-                <Link href={site.contact.href} onClick={close} data-index-stop className="s-key h-14 text-[16.5px]">
+                <Link href={site.contact.href} onClick={close} data-index-stop className="s-key s-key-navy h-12 px-6 text-[16px]">
                   {site.contact.label}
                 </Link>
               </div>

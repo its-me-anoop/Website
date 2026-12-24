@@ -3,14 +3,14 @@
 The site of Flutterly Ltd — the product studio of Anoop Jose. Built
 with Next.js 16 (App Router), React 19 and Tailwind CSS v4. The
 marketing pages (home, services, GP practices, care homes, packages,
-free audit, accessibility, Clear Path, booking) run the "Rooms"
+free audit, accessibility, Clear Path, booking) run the "Kaleido"
 language; case-study pages run the light "Porcelain" system.
 
 ## Contents
 
-- [Design Language — "Rooms"](./ROOMS.md) — marketing-site palette,
-  tones, type, controls, walls and floors, the index, and the rules that
-  keep motion fast.
+- [Design Language — "Kaleido"](./KALEIDO.md) — the marketing site: its
+  idea, palette, type and shapes, the 3D engine and scenes, and the rules
+  that keep them fast and accessible.
 - [Design System — "Porcelain"](./DESIGN-SYSTEM.md) — tokens,
   primitives, motion, and accessibility rules for case-study pages.
 - [Demo-site CMS](./CMS.md) — schema-validated content layer feeding
@@ -41,8 +41,10 @@ src/
 │   ├── accessibility/      # Accessibility statement
 │   └── projects/           # Case-study subpages (sipli, artling)
 ├── components/
-│   ├── sorted/             # Rooms marketing site (effects, ui, layout,
-│   │                       # home, pages, booking, audit report + print);
+│   ├── kaleido/            # 3D engine (engine/), scenes (scenes/) and
+│   │                       # the homepage (home/)
+│   ├── sorted/             # Marketing layout, ui and inner pages, audit
+│   │                       # report + print;
 │   │                       # layout/ProductShell frames the case-study pages
 │   ├── ui/                 # Porcelain primitives (Button, LiftCard, …)
 │   └── projects/           # Per-product landing UIs

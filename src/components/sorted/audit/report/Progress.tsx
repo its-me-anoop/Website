@@ -32,7 +32,7 @@ export function Progress({ host }: { host: string }) {
   }, []);
 
   return (
-    <div className="mx-auto w-full max-w-[640px] overflow-hidden rounded-[24px] bg-s-raised text-s-ink">
+    <div className="mx-auto w-full max-w-[640px] overflow-hidden wing-corners bg-s-raised text-s-ink">
       <div className="flex h-9 items-center gap-1.5 border-b-[1.5px] border-s-rule bg-s-bg-2 px-3">
         <span className="flex gap-1.5" aria-hidden>
           <span className="h-2.5 w-2.5 rounded-full bg-s-flame" />

@@ -8,6 +8,7 @@ import { Shell } from "../layout/Shell";
 import { PageHero } from "../layout/PageHero";
 import { CtaBand } from "../layout/CtaBand";
 import { ButtonLink, CheckItem, Container, Eyebrow, FaqList } from "../ui/primitives";
+import { serviceLook } from "@/components/kaleido/palettes";
 import { serviceTone } from "../ui/tones";
 import { Showcase } from "./Showcase";
 import { site } from "@/lib/site";
@@ -30,6 +31,7 @@ export function ServicePage({ service }: { service: Service }) {
       <PageHero
         eyebrow={`${service.pillar} · ${service.name}`}
         tone={serviceTone[service.slug]}
+        flock={serviceLook[service.slug].formation}
         title={
           <>
             {lead} <em>{emphasis}</em>
@@ -39,7 +41,7 @@ export function ServicePage({ service }: { service: Service }) {
         copy={<p>{service.intro}</p>}
       >
         <div className="flex flex-wrap items-center gap-4">
-          <ButtonLink href={site.contact.href} size="lg" arrow="right" dot="soft">
+          <ButtonLink href={site.contact.href} size="lg" arrow="right">
             {site.contact.label}
           </ButtonLink>
           {service.slug === "websites" ? (
@@ -58,7 +60,7 @@ export function ServicePage({ service }: { service: Service }) {
               What&apos;s <em>included.</em>
             </h2>
           </div>
-          <ol data-dot="steps" className="m-0 list-none border-t-[1.5px] border-s-rule p-0">
+          <ol className="m-0 list-none border-t-[1.5px] border-s-rule p-0">
             {service.includes.map((item, i) => (
               <Reveal
                 as="li"
@@ -67,7 +69,7 @@ export function ServicePage({ service }: { service: Service }) {
                 delay={i * 0.04}
                 className="grid gap-x-12 gap-y-2 border-b-[1.5px] border-s-line-2 py-7 md:grid-cols-[4rem_minmax(0,1fr)_minmax(0,1.4fr)]"
               >
-                <span aria-hidden data-dot-step className="s-display s-num w-fit text-[30px] text-s-accent">
+                <span aria-hidden className="s-display s-num w-fit text-[30px] text-s-accent">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <h3 className="s-display text-[clamp(1.5rem,2.4vw,2.1rem)]">{item.title}</h3>
@@ -86,7 +88,7 @@ export function ServicePage({ service }: { service: Service }) {
             <h2 id="fit-title" className="s-display text-[clamp(2.1rem,4.2vw,3.5rem)]">
               Who it <em>suits.</em>
             </h2>
-            <ul data-dot="steps" className="m-0 grid list-none gap-3.5 p-0">
+            <ul className="m-0 grid list-none gap-3.5 p-0">
               {service.goodFor.map((line) => (
                 <CheckItem key={line}>{line}</CheckItem>
               ))}
@@ -113,13 +115,11 @@ export function ServicePage({ service }: { service: Service }) {
       </section>
 
       <nav aria-label="Other services" className="border-t-[1.5px] border-s-rule">
-        <ul data-dot="steps" className="m-0 grid list-none p-0 sm:grid-cols-2 wide:grid-cols-4">
+        <ul className="m-0 grid list-none p-0 sm:grid-cols-2 wide:grid-cols-4">
           {others.map((s) => (
             <li key={s.slug}>
               <Link
                 href={serviceHref(s.slug)}
-                data-dot-step
-                data-dot-x="-44px"
                 className={`${serviceTone[s.slug]} group flex min-h-[150px] flex-col justify-between gap-6 px-6 py-6 sm:px-8`}
               >
                 <span className="s-label text-[12.5px] text-s-ink-soft">{s.pillar}</span>

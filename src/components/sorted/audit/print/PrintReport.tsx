@@ -119,7 +119,7 @@ function Cover({ report }: { report: AuditReport }) {
         ) : null}
       </div>
 
-      <div className="mt-[10mm] rounded-[16px] bg-k-paper p-[8mm] text-k-ink">
+      <div className="mt-[10mm] wing-corners-sm bg-k-paper p-[8mm] text-k-ink">
         <div className="flex items-center gap-[8mm]">
           <ScoreDial score={report.score} grade={report.grade} className="h-[50mm] w-[50mm] shrink-0 sm:h-[50mm] sm:w-[50mm]" />
           <div className="min-w-0">

@@ -1,8 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-
-import { DotTrail } from "../effects/DotTrail";
 import { Nav } from "./Nav";
 import { Footer } from "./Footer";
 
@@ -14,7 +12,6 @@ export function Shell({ children, mainClassName }: { children: ReactNode; mainCl
         {children}
       </main>
       <Footer />
-      <DotTrail />
     </div>
   );
 }
