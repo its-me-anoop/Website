@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { serviceHref, services, type Service } from "@/lib/marketing/services";
 import { Reveal } from "../effects/Motion";
+import {serviceObjects} from "../objects/Viewer";
 import { Shell } from "../layout/Shell";
 import { PageHero } from "../layout/PageHero";
 import { CtaBand } from "../layout/CtaBand";
@@ -27,7 +28,7 @@ export function ServicePage({ service }: { service: Service }) {
 
   return (
     <Shell>
-      <PageHero
+      <PageHero object={serviceObjects[service.slug]}
         eyebrow={`${service.pillar} · ${service.name}`}
         tone={serviceTone[service.slug]}
         title={

@@ -4,8 +4,8 @@ The site of **Flutterly Ltd**, the one-person studio of **Anoop Jose**
 (Reading, UK) for **websites, apps, IT support, social media and SEO**,
 with a specialism in accessible healthcare websites.
 
-The marketing pages share the original butterfly logo, engraved illustrations, navy
-type and pale blue skies. See [Design context](./DESIGN.md) for the
+The marketing pages share the original butterfly logo, interactive 3D electronics,
+graphite type and pale lavender backgrounds. See [Design context](./DESIGN.md) for the
 scope of the shared styles. Case-study pages (`/projects/*`)
 keep the light ["Porcelain" system](./docs/DESIGN-SYSTEM.md) for their
 content inside the Flutterly bar and footer (`ProductShell`), and five
@@ -16,6 +16,7 @@ sector-specific scope.
 
 - **Next.js 16** (App Router, Turbopack) + **React 19**
 - **Tailwind CSS v4** (token-driven `@theme`)
+- **Three.js** for the studio objects, with a static WebP for every model
 - **Framer Motion** (single `LazyMotion` provider, `m` components,
   reduced-motion aware)
 - **Vitest** + Testing Library for tests, **Playwright** for the
@@ -23,7 +24,7 @@ sector-specific scope.
 - **Self-hosted fonts**: Bricolage Grotesque (variable weight),
   Instrument Serif and Cutive Mono, all SIL OFL, as woff2 in
   `src/fonts/`, for the marketing pages and the printed audit report;
-  case-study and demo pages stay on system stacks
+  Caveat for the drag hint is bundled from Fontsource
 
 ## Getting started
 
@@ -50,10 +51,9 @@ npm run dev      # http://localhost:3000
 ## Project structure & design system
 
 See [`docs/index.md`](./docs/index.md) for the architecture overview,
-[`docs/ROOMS.md`](./docs/ROOMS.md) for the marketing language,
+[`DESIGN.md`](./DESIGN.md) for the studio and demo sites,
 [`docs/DESIGN-SYSTEM.md`](./docs/DESIGN-SYSTEM.md) for the Porcelain
-tokens used by the case-study pages, and [`DESIGN.md`](./DESIGN.md) for
-the demo-site scopes.
+tokens used by the case-study pages.
 
 ## Highlights
 
@@ -67,8 +67,11 @@ the demo-site scopes.
   `GET /api/audit?url=…`, rate-limited, SSRF-guarded, nothing stored.
 - **Homepage** visitors can jump straight to contact or work, filter
   projects by type, check a website, and meet the founder. All projects
-  are present on first render. The opening illustration sits below the
-  copy on narrow screens.
+  are present on first render.
+- **3D objects** respond to dragging, clicks and keyboard input. Use Left
+  and Right to rotate, Home to reset, and Enter or Space to change the
+  display. The homepage pause button stops idle motion and the marquee.
+  The studio works without WebGL. See `src/components/sorted/objects/`.
 - **Navigation** keeps contact visible as the visitor scrolls. The site
   menu supports Escape and keyboard focus management.
 - **Showcase tabs**: an accessible tablist of the five sample sites,

@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
   // Serve modern, far-smaller image formats. AVIF first (best ratio),
   // WebP as the widely-supported fallback before the original source.
   images: {

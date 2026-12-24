@@ -6,7 +6,15 @@ import { DotTrail } from "../effects/DotTrail";
 import { Nav } from "./Nav";
 import { Footer } from "./Footer";
 
-export function Shell({ children, mainClassName }: { children: ReactNode; mainClassName?: string }) {
+export function Shell({
+  children,
+  mainClassName,
+  trail = true,
+}: {
+  children: ReactNode;
+  mainClassName?: string;
+  trail?: boolean;
+}) {
   return (
     <div className="s-root min-h-screen overflow-x-clip">
       <Nav />
@@ -14,7 +22,7 @@ export function Shell({ children, mainClassName }: { children: ReactNode; mainCl
         {children}
       </main>
       <Footer />
-      <DotTrail />
+      {trail && <DotTrail />}
     </div>
   );
 }

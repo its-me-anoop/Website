@@ -8,12 +8,11 @@ import { SlabStack } from "../ui/SlabStack";
 import { XRay, XRAY_SHEETS } from "../ui/XRay";
 import { Reveal, SplitWords, Tilt } from "./Motion";
 
+import { Viewer, objects } from "../objects/Viewer";
+
 /*
- * Rooms is flat apart from two small 3D scenes, so these guard the patterns
- * that made iOS Safari leave regions black and freeze animations
- * mid-frame on an earlier version of the site: filter animations, large
- * blur layers, canvases, and 3D contexts that swallow the page. Every
- * scene here is a small, bounded box of DOM with its own perspective.
+ * Keep 3D contexts bounded. Large composited layers previously caused
+ * rendering problems on iOS Safari. Each WebGL object needs a poster.
  */
 
 const root = join(process.cwd(), "src/components/sorted");
@@ -34,8 +33,19 @@ describe("no heavy layers", () => {
     expect(files.filter((f) => /blur-\[|backdrop-blur|blur\(/.test(f.text)).map((f) => f.file)).toEqual([]);
   });
 
-  it("no component draws to a canvas: every scene is DOM", () => {
-    expect(files.filter((f) => /getContext\(|<canvas/.test(f.text)).map((f) => f.file)).toEqual([]);
+  it("only the object viewer and its renderer use canvas", () => {
+    expect(files.filter((f) => /getContext[(]|<canvas/.test(f.text)).map((f) => f.file).sort()).toEqual([
+      "objects/Viewer.tsx",
+      "objects/stage.ts",
+    ]);
+  });
+
+  it.each(objects.map((name,index)=>[name,index] as const))("has a static fallback for %s without WebGL", (_,index) => {
+    const {container}=render(<Viewer index={index}/>);
+    const src = `/objects/${index}.webp`;
+    expect(container.querySelector("img")).toHaveAttribute("src",src);
+    expect(readFileSync(join(process.cwd(),"public",src)).toString("ascii",8,12)).toBe("WEBP");
+    expect(container.querySelector("canvas")).toHaveAttribute("tabindex","-1");
   });
 
   it("the page shell is never a 3D context", () => {

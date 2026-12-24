@@ -9,16 +9,17 @@ and the shared `.s-chrome` on case studies. The base components and tone
 variables live in `globals.css`. The earlier Rooms design is documented
 in `docs/ROOMS.md` for historical reference.
 
-Pair midnight navy (#10263c) with sky blue (#dcecf5) and ivory (#faf9f4).
-Use vermilion (#fa501c) for decorative accents. Use Bricolage Grotesque
-for headlines and body copy, Instrument Serif italic for emphasis, and
-small tracked capitals for section labels.
+Pair graphite (#17151f) with pale lavender (#ebe7ff) and paper (#fcfbff).
+Use violet (#6740ed) for actions and emphasis on light surfaces. Headings
+and body copy use Bricolage Grotesque. Instrument Serif italic highlights
+a word in each heading. Reserve Caveat for the handwritten drag hint.
 
-The engraved swallow, computer and parcels are decorative WebP files in
-`public/`. Keep the homepage headline and actions clear of the swallow,
-including at intermediate widths. The header sits over the sky at the
-top of the homepage and becomes opaque on scroll. Keep primary actions
-keyboard accessible and preserve reduced motion support.
+Keep the interactive objects in `src/components/sorted/objects/`. The viewer
+loads the renderer near the viewport. Its canvas is bounded by its parent
+and stops drawing offscreen. Keep a corresponding transparent WebP in
+`public/objects/` at the default camera angle for first paint and fallback.
+The poster aspect ratio is 1.21. Preserve the keyboard actions, reduced
+motion behaviour, and ability to scroll vertically on touch screens.
 
 ## 2. Porcelain (case studies `/projects/*`)
 

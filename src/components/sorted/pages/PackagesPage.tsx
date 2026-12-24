@@ -18,7 +18,7 @@ export function PackagesPage() {
   return (
     <Shell>
       <PageHero
-        illustration="/parcels.webp"
+        object={1}
         eyebrow="Website packages & pricing"
         tone="tone-sun"
         title={

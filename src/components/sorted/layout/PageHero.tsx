@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Floor, type FloorColour } from "../ui/Room";
-import Image from "next/image";
+import {Viewer} from "../objects/Viewer";
 import { Container, Display, Eyebrow } from "../ui/primitives";
 
 /** The floor each wall stands on. */
@@ -28,7 +28,7 @@ export function PageHero({
   size = "xl",
   tone = "tone-chalk",
   art,
-  illustration = "/studio.webp",
+  object = 0,
   after,
 }: {
   eyebrow: string;
@@ -40,7 +40,7 @@ export function PageHero({
   tone?: string;
   /** Replaces the studio illustration; `null` leaves the words the full width. */
   art?: ReactNode;
-  illustration?: string;
+  object?: number;
   /** Full-width content under the opening block (e.g. a screenshot). */
   after?: ReactNode;
 }) {
@@ -74,7 +74,7 @@ export function PageHero({
         </div>
         {hasArt ? (
           <div className="relative z-10 mx-auto w-full max-w-[300px] wide:self-center wide:max-w-[440px]">
-            {art ?? <Image src={illustration} alt="" width={900} height={900} className="studio-print" unoptimized />}
+            {art ?? <div className="object-shelf"><Viewer index={object} priority/></div>}
           </div>
         ) : null}
       </Container>

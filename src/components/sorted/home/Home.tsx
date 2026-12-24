@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Shell } from "../layout/Shell";
 import { Hero } from "./Hero";
 import { ClientLogos } from "./ClientLogos";
@@ -11,16 +12,17 @@ import { Process } from "./Process";
 import { Contact } from "./Contact";
 
 export function Home() {
+  const [paused, pause] = useState(false);
   return (
-    <Shell>
-      <Hero />
-      <ClientLogos />
-      <Services />
+    <Shell mainClassName="studio-home" trail={false}>
+      <Hero paused={paused} pause={pause} />
       <Work />
+      <Services paused={paused} />
+      <ClientLogos />
       <Audit />
       <Studio />
       <Process />
-      <Contact />
+      <Contact paused={paused} />
     </Shell>
   );
 }

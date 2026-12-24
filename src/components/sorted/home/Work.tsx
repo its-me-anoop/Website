@@ -129,7 +129,7 @@ const kindClass: Record<Tile["kind"], string> = {
   "Web app": "bg-s-jade text-s-navy",
 };
 
-function WorkTile({ tile, index }: { tile: Tile; index: number }) {
+function WorkTile({ tile }: { tile: Tile }) {
   const motion = useMotionAllowed();
   const external = isExternal(tile.href);
   const linkProps = external ? { target: "_blank", rel: "noopener noreferrer" } : {};
@@ -143,6 +143,14 @@ function WorkTile({ tile, index }: { tile: Tile; index: number }) {
       className="tone-white flex min-w-0 flex-col" data-project-card data-dot-step data-dot-x="-34px">
       <Link
         href={tile.href}
+        onPointerMove={event=>{
+          if(!motion || event.pointerType !== "mouse")return;
+          const bounds=event.currentTarget.getBoundingClientRect();
+          const x=(event.clientX-bounds.left)/bounds.width-.5;
+          const y=(event.clientY-bounds.top)/bounds.height-.5;
+          event.currentTarget.style.setProperty("--turn",`${-y} ${x} 0 ${Math.hypot(x,y)*16}deg`);
+        }}
+        onPointerLeave={event=>event.currentTarget.style.removeProperty("--turn")}
         tabIndex={-1}
         aria-hidden="true"
         className="shot flex h-[clamp(280px,32vw,450px)] items-center justify-center overflow-hidden rounded-[24px]"
@@ -154,9 +162,6 @@ function WorkTile({ tile, index }: { tile: Tile; index: number }) {
       <div className="mt-5 flex flex-wrap items-start justify-between gap-x-6 gap-y-3 px-1.5 sm:px-2">
         <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-2.5">
           <span className="flex flex-wrap items-center gap-2.5">
-            <span aria-hidden className="s-mark s-num text-[30px] leading-none">
-              {index + 1}
-            </span>
             <span className={cn("s-label rounded-full px-2.5 py-1 text-[12.5px] leading-none", kindClass[tile.kind])}>{tile.kind}</span>
             <span className="s-label text-[13px] text-s-muted">{tile.eyebrow}</span>
           </span>
@@ -227,8 +232,8 @@ export function Work() {
           <span className="result-count" role="status">{visible.length} projects</span>
         </div>
         <div ref={grid} data-dot="steps" className="work-grid">
-          {visible.map((tile, i) => (
-            <WorkTile key={tile.key} tile={tile} index={i} />
+          {visible.map((tile) => (
+            <WorkTile key={tile.key} tile={tile} />
           ))}
         </div>
       </Container>

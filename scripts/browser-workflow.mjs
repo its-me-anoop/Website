@@ -146,9 +146,11 @@ async function auditPage(context, route, label = route) {
     if (data.broken.length) note(label, `broken images: ${data.broken.join(", ")}`);
     if (data.overflow > 1) note(label, `horizontal overflow ${data.overflow}px`);
     if (data.sorted) {
-      if (data.pageBackground !== "rgb(244, 239, 232)")
+      const paper = route === "/" ? "rgb(241, 238, 255)" : "rgb(244, 239, 232)";
+      const theme = route === "/" ? "#f1eeff" : "#f4efe8";
+      if (data.pageBackground !== paper)
         note(label, `page background is ${data.pageBackground}, expected paper; Safari shows it in side safe areas`);
-      if (data.themeColor !== "#f4efe8") note(label, `theme-color is ${data.themeColor}, expected #f4efe8`);
+      if (data.themeColor !== theme) note(label, `theme-color is ${data.themeColor}, expected ${theme}`);
     }
     if (data.wideFrames.length)
       note(label, `frames wider than the viewport: ${data.wideFrames.join(", ")}`);
@@ -251,6 +253,12 @@ const mobile = await browser.newContext({ ...devices["iPhone 13"] });
 
   if (!(await page.locator("#top img").evaluate(img => img.naturalWidth > 0)))
     note("home", "the opening illustration did not load");
+  for (const name of ["Pocket console", "Camera", "Stereo", "Desktop"]) {
+    await page.getByRole("button", {name:"Next object"}).click();
+    if (await page.getByRole("button", {name,exact:true}).getAttribute("aria-pressed") !== "true")
+      note("home", `object switcher did not select ${name}`);
+    await page.locator("#top .object-poster").evaluate(img => img.decode());
+  }
   await page.locator("#work").evaluate(el => {
     window.scrollTo({ top: el.getBoundingClientRect().top + scrollY + 1300, behavior: "instant" });
   });

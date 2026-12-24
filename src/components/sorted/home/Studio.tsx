@@ -55,9 +55,8 @@ export function Studio() {
             The person you brief is the person who <em>builds.</em>
           </h2>
           <p className="s-say max-w-[640px] text-[clamp(20px,1.9vw,26px)] text-s-ink">
-            I&apos;m {site.founder.split(" ")[0]}. I design, code and look after every project myself, from the website
-            and the app to the email, devices and search behind them. Nothing gets lost between a designer, a developer,
-            an IT company and a marketing agency, because they are the same person.
+            I’m {site.founder}, the designer and developer behind Flutterly. I work from Reading with businesses
+            across the UK, including GP practices and care homes. When you need a change, you come straight back to me.
           </p>
           <dl className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(min(210px,100%),1fr))] gap-x-8 border-t-[1.5px] border-s-rule">
             {facts.map(([label, value]) => (

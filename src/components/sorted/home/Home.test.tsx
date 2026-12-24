@@ -41,7 +41,6 @@ describe("Home", () => {
     const headings = screen.getAllByRole("heading", { level: 1 });
     expect(headings).toHaveLength(1);
     expect(headings[0].textContent?.replace(/\s+/g, " ").trim()).toBe("Your digital side, sorted.");
-    /* The last word is split into letters that sort themselves; the label keeps it one sentence. */
     expect(headings[0]).toHaveAccessibleName("Your digital side, sorted.");
   });
 
@@ -50,7 +49,22 @@ describe("Home", () => {
     const hero = within(document.getElementById("top")!);
     expect(hero.getByRole("link", { name: "Start a project" })).toHaveAttribute("href", "#contact");
     expect(hero.getByRole("link", { name: "View work" })).toHaveAttribute("href", "#work");
-    expect(hero.getByRole("presentation")).toHaveAttribute("src", "/flight.webp");
+  });
+
+  it("cycles through the object posters even without WebGL", () => {
+    renderHome();
+    const hero = within(document.getElementById("top")!);
+    const selected = (name:string) => expect(hero.getByRole("button", {name})).toHaveAttribute("aria-pressed","true");
+    selected("Desktop");
+    fireEvent.click(hero.getByRole("button", {name:"Previous object"}));
+    selected("Stereo");
+    fireEvent.click(hero.getByRole("button", {name:"Next object"}));
+    selected("Desktop");
+    fireEvent.click(hero.getByRole("button", {name:"Camera"}));
+    selected("Camera");
+    expect(document.querySelector(".object-poster")).toHaveAttribute("src","/objects/2.webp");
+    fireEvent.click(hero.getByRole("button", {name:"Pause motion"}));
+    expect(hero.getByRole("button", {name:"Play motion"})).toBeInTheDocument();
   });
 
   it("uses the original logo throughout the studio", () => {
